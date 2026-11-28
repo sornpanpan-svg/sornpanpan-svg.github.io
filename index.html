@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สมุดการบ้าน</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5b55d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สมุดการบ้าน">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--card:#f3f3f6;--text:#111;--muted:#6b6b76;--line:#e4e4ea;--ink:#000;--onink:#fff;--lime:#c8f31d;--pur:#5b55d6;--mix:#fff;--chip:#e8e8e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121216;--card:#1d1d24;--text:#f2f2f5;--muted:#9a9aa6;--line:#2c2c36;--ink:#2b2b34;--mix:#15151c;--chip:#2a2a33}}
+:root[data-theme="dark"]{--bg:#121216;--card:#1d1d24;--text:#f2f2f5;--muted:#9a9aa6;--line:#2c2c36;--ink:#2b2b34;--mix:#15151c;--chip:#2a2a33}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;font-size:17px}
+#app{max-width:520px;margin:0 auto;padding:18px 18px 20px;min-height:100vh}
+h1{font-size:25px;margin:0;line-height:1.2}h2{font-size:19px;font-weight:600;margin:0}
+.muted{color:var(--muted);font-size:15px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:6px 0 16px}
+.ic{display:flex;align-items:center;gap:8px}
+.ib{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;color:var(--text);position:relative;display:flex;align-items:center;justify-content:center}
+.ib .dot{position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--lime);color:#000;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+button{font:inherit;min-height:48px;border:0;border-radius:14px;padding:0 16px;background:var(--pur);color:#fff;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.danger{background:transparent;color:#d64545;border:1px solid #d64545}
+.pill{width:100%;border-radius:30px;background:var(--ink);color:var(--onink);display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;font-weight:400}
+.pill.bt{justify-content:space-between;padding:0 6px 0 22px;position:sticky;bottom:12px;margin-top:22px}
+.lm{width:42px;height:42px;border-radius:50%;background:var(--lime);color:#000;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.lm.bk{background:var(--ink);color:#fff}
+input,select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1;min-width:0}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.chips button{min-height:38px;border-radius:19px;background:var(--chip);color:var(--text);font-weight:400;padding:0 20px;flex:none}
+.chips button.on{background:var(--lime);color:#000;font-weight:600}
+.hero{position:relative;overflow:hidden;background:var(--pur);color:#fff;border-radius:28px;padding:22px;min-height:190px;margin:14px 0 2px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;border:26px solid rgba(255,255,255,.14);filter:blur(3px)}
+.hero::before{width:230px;height:230px;right:-60px;bottom:-80px}.hero::after{width:140px;height:140px;right:50px;bottom:-60px}
+.hero>*{position:relative;z-index:1}
+.hero .big{font-size:52px;font-weight:700;margin-top:18px;line-height:1}
+.bar{height:10px;background:rgba(255,255,255,.28);border-radius:6px;overflow:hidden;margin-top:12px;max-width:62%}.bar i{display:block;height:100%;background:var(--lime);transition:width .3s}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.mini{border-radius:28px;padding:18px;min-height:150px;position:relative;overflow:hidden}
+.mini.a{background:color-mix(in srgb,var(--pur) 35%,var(--mix));border-radius:8px 8px 8px 28px;color:var(--text)}
+.mini.b{background:color-mix(in srgb,var(--pur) 14%,var(--mix));border-radius:8px 8px 28px 8px;color:var(--text)}
+.mini .hh{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:18px}
+.mini .n{font-size:40px;font-weight:700;margin-top:14px}
+.stats{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.st{flex:none;width:132px;min-height:96px;border-radius:20px;background:color-mix(in srgb,var(--pur) 14%,var(--mix));padding:12px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;color:color-mix(in srgb,var(--pur) 75%,var(--text));font-weight:700;border:0}
+.st b{font-size:22px}.st span{font-size:15px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+.task{display:flex;align-items:center;gap:12px}
+.chk{width:30px;height:30px;min-height:30px;flex:none;border-radius:50%;border:2px solid var(--pur);background:transparent;padding:0;color:#fff}
+.task.done .chk{background:var(--pur)}.task.done .t{text-decoration:line-through;color:var(--muted)}
+.t{flex:1;min-width:0;overflow-wrap:anywhere}.x{min-height:40px;width:40px;padding:0;background:transparent;color:var(--muted);font-size:20px}
+.late{color:#d64545}.th{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;cursor:pointer}.pv{width:100%;border-radius:14px;margin:6px 0 10px;display:block}.ln{fill:none;stroke:var(--pur);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.ar{fill:var(--pur);opacity:.14}.gl{stroke:var(--line);stroke-width:1}.tx{fill:var(--muted);font-size:10px}.dt{fill:var(--lime);stroke:var(--pur);stroke-width:2}.task>button{flex:none;min-height:42px;padding:0 14px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex:none}
+.av.l{width:96px;height:96px;font-size:52px;border:3px solid var(--lime)}.av img{width:100%;height:100%;object-fit:cover}
+.who{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);color:var(--text);border-radius:18px;padding:12px 14px;text-align:left;margin-bottom:10px;font-weight:400}
+.who .t{flex:1}.pts{font-weight:700;color:var(--pur)}.medal{font-size:24px;width:30px;text-align:center}
+.me{outline:2px solid var(--lime)}
+.seg{display:flex;gap:6px;margin-bottom:14px}.seg button{flex:1;background:var(--chip);color:var(--text);font-weight:400}.seg button.on{background:var(--ink);color:var(--onink)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.grid button{background:var(--bg);border:2px solid transparent;font-size:24px;padding:0}.grid button.on{border-color:var(--pur)}
+.sw{display:flex;gap:12px}.sw button{width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;border:3px solid transparent}.sw button.on{border-color:var(--text)}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0;text-align:center}.stat3 div{background:var(--card);border-radius:16px;padding:12px 4px}.stat3 b{display:block;font-size:20px;color:var(--pur)}
+.err{color:#d64545;min-height:22px;font-size:15px}
+.chkl label{display:flex;align-items:center;gap:10px;min-height:40px}.chkl input{width:22px;min-height:22px;height:22px}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}#lock .box{width:100%;max-width:340px;text-align:center}#lock[hidden]{display:none}
+#upd{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:20;max-width:496px;margin:0 auto;background:var(--ink);color:var(--onink);border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#upd[hidden]{display:none}#upd span{flex:1;font-size:15px}#upd button{min-height:40px;background:var(--lime);color:#000;padding:0 14px;flex:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="lock" hidden></div>
+<div id="upd" role="status" hidden><span>มีเวอร์ชันใหม่พร้อมใช้งาน</span><button id="updbtn">อัปเดตเลย</button></div>
+<script>
+var KEY="studyapp.v2",ACC=["#5b55d6","#2f6fed","#e0508b","#12a37f"],EMO=["😀","😎","🤓","🦊","🐱","🐼","🐸","🦄","🌟","📚","🚀","🎧"];
+var S={name:"นักเรียน",av:{t:"e",v:"🤓"},theme:"auto",accent:ACC[0],pw:null,tasks:[],log:{},friends:[],parties:[]};
+var tab="p",view="home",vid=null,hist=[],F="all",ft="f",scope="all",editPw=false,msg="";
+try{var r=localStorage.getItem(KEY);if(r){S=Object.assign(S,JSON.parse(r))}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(e&&/quota/i.test(e.name))alert("พื้นที่เก็บข้อมูลเต็ม ลองลบรูปงานเก่าออก")}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function hash(s){var h=5381;s="sa|"+s;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtD(s){var p=s.split("-");return p[2]+"/"+p[1]+"/"+(+p[0]+543)}
+function fmtM(m){return m<60?m+" นาที":Math.floor(m/60)+" ชม. "+(m%60)+" นาที"}
+function applyTheme(){var d=document.documentElement;if(S.theme==="auto")d.removeAttribute("data-theme");else d.setAttribute("data-theme",S.theme);d.style.setProperty("--pur",S.accent)}
+function av(p,l){return '<div class="av'+(l?' l':'')+'">'+(p.av.t==="i"?'<img alt="" src="'+p.av.v+'">':p.av.v)+'</div>'}
+var IBELL='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
+var IADD='<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3 0-8 1.5-8 4.5V20h16v-1.5C17 15.5 12 14 9 14zm10-6V5h-2v3h-3v2h3v3h2v-3h3V8z"/></svg>';
+function total(){var s=0;for(var k in S.log)s+=S.log[k];return s}
+function doneN(){return S.tasks.filter(function(t){return t.d}).length}
+function streak(){var n=new Date(),c=0;for(var i=0;i<400;i++){var k=ymd(n);if(S.log[k]>0||S.tasks.some(function(t){return t.da===k}))c++;else if(i>0)break;n.setDate(n.getDate()-1)}return c}
+function sc(p){return p.done*10+Math.floor(p.min/6)}
+function meP(){return{id:"me",name:S.name,av:S.av,min:total(),done:doneN()}}
+function everyone(){return [meP()].concat(S.friends)}
+function ranked(ids){return everyone().filter(function(p){return !ids||ids.indexOf(p.id)>-1}).sort(function(a,b){return sc(b)-sc(a)})}
+function getP(id){return everyone().filter(function(p){return p.id===id})[0]}
+function tkey(t){return t.due||ymd(new Date(t.at||t.id))}
+function inRange(t){if(F==="all")return true;var k=tkey(t),d=new Date(k+"T00:00"),n=new Date();n.setHours(0,0,0,0);
+  if(F==="day")return k===ymd(n);
+  if(F==="week"){var s=new Date(n);s.setDate(n.getDate()-n.getDay());var e=new Date(s);e.setDate(s.getDate()+7);return d>=s&&d<e}
+  return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()}
+function fmtT(ms){var d=new Date(ms);return d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function toLocal(ms){var d=new Date(ms);return ymd(d)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function taskItem(t){var late=!t.d&&t.due&&t.due<ymd(new Date());
+  var info=t.d?'ส่งเมื่อ '+fmtT(t.ds||t.at||t.id):'เพิ่มเมื่อ '+fmtT(t.at||t.id);
+  return '<div class="card task"><div class="t" onclick="go(\'edit\','+t.id+')" style="cursor:pointer"><b>'+esc(t.t)+'</b><div class="muted">'+esc(t.s||"ไม่ระบุวิชา")+' · '+info+'</div>'+(t.due?'<div class="muted'+(late?' late':'')+'">กำหนดส่ง '+fmtD(t.due)+(late?' (เลยกำหนด)':'')+'</div>':'')+'</div>'+(t.img?'<img class="th" alt="" src="'+t.img+'" onclick="go(\'edit\','+t.id+')">':'')+(t.d?'<button class="ghost" onclick="tog('+t.id+')">ยกเลิกส่ง</button>':'<button onclick="goSubmit('+t.id+')">ส่ง</button>')+'</div>'}
+function hd(t){return '<div class="top"><button class="ib" aria-label="กลับ" onclick="back()" style="font-size:30px">‹</button><h1>'+t+'</h1></div>'}
+function home(){
+  var fl=S.tasks.filter(inRange),dn=fl.filter(function(t){return t.d}).length,pc=fl.length?Math.round(dn/fl.length*100):0,hr=new Date().getHours(),g=hr<12?"เช้า":hr<17?"บ่าย":hr<20?"เย็น":"ค่ำ";
+  var due=S.tasks.filter(function(t){return !t.d&&t.due&&t.due<=ymd(new Date())}).length;
+  var h='<div class="hd"><div><h1>สวัสดีตอน'+g+'</h1><div>'+esc(S.name)+'</div></div><div class="ic"><button class="ib" aria-label="แจ้งเตือน" onclick="go(\'bell\')">'+IBELL+(due?'<span class="dot">'+due+'</span>':'')+'</button><button class="ib" aria-label="เพื่อนและตี้" onclick="go(\'friends\')">'+IADD+'</button><button class="ib" aria-label="โปรไฟล์" onclick="go(\'prof\',\'me\')">'+av(S,0)+'</button></div></div>';
+  h+='<button class="pill" onclick="go(\'add\');setTimeout(function(){var i=document.getElementById(\'tt\');if(i)i.focus()},50)"><span style="font-size:24px">＋</span> เพิ่มการบ้าน / งานค้าง</button>';
+  h+='<div class="sec"><h2>ภาพรวมการเรียน</h2><button class="ib" aria-label="ตั้งค่า" onclick="go(\'set\')" style="font-size:26px">⚙︎</button></div><div class="chips">'+[["all","ทั้งหมด"],["day","รายวัน"],["week","รายสัปดาห์"],["month","รายเดือน"]].map(function(x){return '<button class="'+(F===x[0]?'on':'')+'" onclick="F=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
+  h+='<div class="hero" onclick="go(\'prog\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:20px">ความคืบหน้าการเรียนรวม<span class="lm">▲</span></div><div class="big">'+pc+'%</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>';
+  h+='<div class="pair"><div class="mini a" onclick="tab=\'d\';go(\'tasks\')" style="cursor:pointer"><div class="hh">งานที่ส่งแล้ว<span class="lm">▲</span></div><div class="n">'+dn+'</div></div><div class="mini b" onclick="tab=\'p\';go(\'tasks\')" style="cursor:pointer"><div class="hh">การบ้านค้างส่ง<span class="lm bk">▼</span></div><div class="n">'+(fl.length-dn)+'</div></div></div>';
+  h+='<div class="sec"><h2>ส่วนสถิติการเรียน</h2></div><div class="stats"><button class="st" onclick="go(\'add\')"><span>เวลาอ่านหนังสือสะสม</span><b>'+fmtM(total())+'</b></button><button class="st" onclick="go(\'add\')"><span>ความสม่ำเสมอ</span><b>'+streak()+' วัน</b></button><button class="st" onclick="ft=\'r\';go(\'friends\')"><span>คะแนนสะสม</span><b>'+sc(meP())+'</b></button></div>';
+  h+='<button class="pill bt" onclick="tab=\'p\';go(\'tasks\')"><span style="font-size:15px">ส่งงาน</span><span class="lm">›</span></button>';
+  return h}
+function tasks(){
+  var all=S.tasks.filter(inRange),pend=all.filter(function(t){return !t.d}).sort(function(a,b){return (a.at||a.id)-(b.at||b.id)}),sub=all.filter(function(t){return t.d}).sort(function(a,b){return (b.ds||0)-(a.ds||0)});
+  var h=hd("ส่งงาน")+'<div class="chips" style="margin-bottom:12px">'+[["all","ทั้งหมด"],["day","รายวัน"],["week","รายสัปดาห์"],["month","รายเดือน"]].map(function(x){return '<button class="'+(F===x[0]?'on':'')+'" onclick="F=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
+  h+='<div class="seg"><button class="'+(tab==="p"?'on':'')+'" onclick="tab=\'p\';render()">ค้างส่ง ('+pend.length+')</button><button class="'+(tab==="d"?'on':'')+'" onclick="tab=\'d\';render()">ส่งแล้ว ('+sub.length+')</button></div>';
+  if(tab==="p")h+=pend.length?pend.map(taskItem).join(""):'<div class="card muted">ไม่มีการบ้านค้างส่ง</div>';
+  else h+=sub.length?sub.map(taskItem).join(""):'<div class="card muted">ยังไม่มีงานที่ส่ง กดปุ่ม ส่งแล้ว ที่การบ้านในแท็บค้างส่ง</div>';
+  return h}
+function add(){
+  var pend=S.tasks.filter(function(t){return !t.d}).sort(function(a,b){return (a.at||a.id)-(b.at||b.id)});
+  var h=hd("เพิ่มการบ้าน")+'<div class="card"><input id="tt" placeholder="ครูสั่งอะไร พิมพ์สั้น ๆ แล้วกดเพิ่ม" onkeydown="if(event.key===\'Enter\')addTask()"><div class="row" style="margin:8px 0"><input id="ts" placeholder="วิชา (ไม่ใส่ก็ได้)"><input id="td" type="date" aria-label="กำหนดส่ง"></div><button style="width:100%" onclick="addTask()">เพิ่มการบ้าน</button><div class="muted" style="margin-top:8px">ระบบบันทึกวันและเวลาที่เพิ่มให้เอง แตะที่งานเพื่อแก้ไข</div></div>';
+  h+='<div class="sec"><h2>การบ้านค้างส่ง ('+pend.length+')</h2></div>'+(pend.length?pend.map(taskItem).join(""):'<div class="card muted">ไม่มีการบ้านค้างส่ง</div>');
+  h+='<div class="sec"><h2>บันทึกเวลาอ่านหนังสือ</h2></div><div class="card"><div class="muted" style="margin-bottom:8px">วันนี้ '+fmtM(S.log[ymd(new Date())]||0)+'</div><div class="row">'+[15,30,60].map(function(m){return '<button onclick="addMin('+m+')">+'+m+' นาที</button>'}).join("")+'</div></div>';
+  return h}
+function edit(){var t=S.tasks.filter(function(x){return x.id===vid})[0];if(!t)return hd("แก้ไขการบ้าน");
+  return hd("แก้ไขการบ้าน")+'<div class="card"><label class="muted">การบ้าน</label><input id="et" value="'+esc(t.t)+'" style="margin-bottom:10px"><label class="muted">วิชา</label><input id="es" value="'+esc(t.s||"")+'" style="margin-bottom:10px"><label class="muted">กำหนดส่ง</label><input id="ed" type="date" value="'+(t.due||"")+'" style="margin-bottom:10px"><label class="muted">เพิ่มเมื่อ (วันและเวลา)</label><input id="ea" type="datetime-local" value="'+toLocal(t.at||t.id)+'"></div>'+(t.img?'<img class="pv" alt="รูปงานที่ส่ง" src="'+t.img+'"><button class="ghost" style="width:100%;margin-bottom:10px" onclick="rmImg('+t.id+')">ลบรูป</button>':'')+'<div class="row"><button class="danger" onclick="delTask('+t.id+')">ลบการบ้าน</button><button onclick="saveEdit('+t.id+')">บันทึก</button></div>'}
+function bell(){var t=ymd(new Date()),l=S.tasks.filter(function(x){return !x.d&&x.due&&x.due<=t});
+  return hd("แจ้งเตือน")+(l.length?l.map(taskItem).join(""):'<div class="card muted">ไม่มีงานที่ถึงกำหนดหรือค้างส่ง เยี่ยมมาก</div>')}
+function friends(){
+  var h=hd("เพื่อนและตี้")+'<div class="seg">'+[["f","เพื่อน"],["p","ตี้"],["r","อันดับ"]].map(function(x){return '<button class="'+(ft===x[0]?'on':'')+'" onclick="ft=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
+  if(ft==="f"){
+    h+='<div class="card"><div class="row"><input id="fn" placeholder="ชื่อเพื่อน"><button style="flex:none" onclick="addFriend()">เพิ่มเพื่อน</button></div><div class="muted">ตอนนี้เพื่อนถูกเก็บในเครื่องนี้ และมีคะแนนตัวอย่าง ต้องมีระบบเซิร์ฟเวอร์ถึงจะเชื่อมกับเครื่องเพื่อนจริงได้</div></div>';
+    h+=S.friends.length?S.friends.map(function(f){return '<button class="who" onclick="go(\'prof\',\''+f.id+'\')">'+av(f,0)+'<div class="t">'+esc(f.name)+'<div class="muted">'+fmtM(f.min)+'</div></div><span class="pts">'+sc(f)+' แต้ม</span></button>'}).join(""):'<div class="card muted">ยังไม่มีเพื่อน เพิ่มชื่อเพื่อนด้านบนได้เลย</div>'}
+  if(ft==="p"){
+    h+='<div class="card"><input id="pn" placeholder="ชื่อตี้ เช่น ติวสอบกลางภาค" style="margin-bottom:8px"><div class="chkl">'+(S.friends.length?S.friends.map(function(f){return '<label><input type="checkbox" class="pm" value="'+f.id+'">'+esc(f.name)+'</label>'}).join(""):'<span class="muted">เพิ่มเพื่อนก่อน แล้วค่อยเลือกสมาชิกตี้</span>')+'</div><button style="width:100%;margin-top:8px" onclick="addParty()">สร้างตี้</button></div>';
+    h+=S.parties.map(function(p){return '<div class="card"><div style="display:flex;align-items:center"><h2 style="flex:1">'+esc(p.name)+'</h2><button class="x" aria-label="ลบตี้" onclick="delParty(\''+p.id+'\')">✕</button></div><div class="muted">สมาชิก '+(p.m.length+1)+' คน: '+['me'].concat(p.m).map(function(i){var q=getP(i);return q?esc(q.name):""}).join(", ")+'</div><button class="ghost" style="width:100%;margin-top:8px" onclick="scope=\''+p.id+'\';ft=\'r\';render()">ดูอันดับในตี้</button></div>'}).join("")}
+  if(ft==="r"){
+    var ids=null;if(scope!=="all"){var p=S.parties.filter(function(x){return x.id===scope})[0];ids=p?["me"].concat(p.m):null;if(!p)scope="all"}
+    h+='<select onchange="scope=this.value;render()" style="margin-bottom:12px"><option value="all">เพื่อนทั้งหมด</option>'+S.parties.map(function(p){return '<option value="'+p.id+'"'+(scope===p.id?' selected':'')+'>ตี้ '+esc(p.name)+'</option>'}).join("")+'</select>';
+    h+=ranked(ids).map(function(p,i){return '<button class="who'+(p.id==="me"?' me':'')+'" onclick="go(\'prof\',\''+p.id+'\')"><span class="medal">'+(["🥇","🥈","🥉"][i]||(i+1))+'</span>'+av(p,0)+'<div class="t">'+esc(p.name)+(p.id==="me"?' (ฉัน)':'')+'<div class="muted">'+fmtM(p.min)+' · ส่งแล้ว '+p.done+' งาน</div></div><span class="pts">'+sc(p)+'</span></button>'}).join("")+'<p class="muted">คะแนน = งานที่ส่งแล้ว x 10 + เวลาอ่านทุก 6 นาที = 1 แต้ม</p>'}
+  return h}
+function prof(){var p=getP(vid);if(!p)return hd("โปรไฟล์");
+  var rk=ranked(null).map(function(x){return x.id}).indexOf(p.id)+1;
+  return hd("โปรไฟล์")+'<div style="text-align:center">'+av(p,1).replace('class="av l"','class="av l" style="margin:0 auto 10px"')+'<h1>'+esc(p.name)+'</h1><div class="muted">อันดับที่ '+rk+' จาก '+everyone().length+' คน</div></div><div class="stat3"><div><b>'+sc(p)+'</b>คะแนน</div><div><b>'+p.done+'</b>งานที่ส่ง</div><div><b>'+Math.round(p.min/60*10)/10+'</b>ชม. อ่าน</div></div>'+(p.id==="me"?'<button style="width:100%" onclick="go(\'set\')">แก้ไขโปรไฟล์</button>':'<button class="danger" style="width:100%" onclick="delFriend(\''+p.id+'\')">ลบเพื่อนคนนี้</button>')}
+function settings(){
+  var h=hd("ตั้งค่า")+'<div class="sec"><h2>โปรไฟล์</h2></div><div class="card"><div style="display:flex;align-items:center;gap:14px">'+av(S,0)+'<div style="flex:1"><label class="muted">ชื่อที่แสดง</label><input id="nm" value="'+esc(S.name)+'" maxlength="30" onchange="setName(this.value)"></div></div>';
+  h+='<div class="muted" style="margin:14px 0 8px">เลือกรูปประจำตัว</div><div class="grid">'+EMO.map(function(e){return '<button class="'+(S.av.t==="e"&&S.av.v===e?'on':'')+'" onclick="setEmo(\''+e+'\')">'+e+'</button>'}).join("")+'</div><button class="ghost" style="width:100%;margin-top:12px" onclick="document.getElementById(\'pf\').click()">อัปโหลดรูปจากเครื่อง</button><input id="pf" type="file" accept="image/*" hidden onchange="setImg(this)"></div>';
+  h+='<div class="sec"><h2>ธีม</h2></div><div class="card"><div class="seg">'+[["auto","ตามเครื่อง"],["light","สว่าง"],["dark","มืด"]].map(function(x){return '<button class="'+(S.theme===x[0]?'on':'')+'" onclick="setTheme(\''+x[0]+'\')">'+x[1]+'</button>'}).join("")+'</div><div class="muted" style="margin-bottom:8px">สีหลัก</div><div class="sw">'+ACC.map(function(c){return '<button aria-label="สี '+c+'" style="background:'+c+'" class="'+(S.accent===c?'on':'')+'" onclick="setAcc(\''+c+'\')"></button>'}).join("")+'</div></div>';
+  h+='<div class="sec"><h2>รหัสผ่าน</h2></div><div class="card">';
+  if(!S.pw&&!editPw)h+='<div class="muted" style="margin-bottom:10px">ตั้งรหัสผ่านเพื่อล็อกแอปทุกครั้งที่เปิด</div><button style="width:100%" onclick="editPw=true;msg=\'\';render()">ตั้งรหัสผ่าน</button>';
+  else if(editPw)h+='<input id="p1" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)" style="margin-bottom:8px"><input id="p2" type="password" placeholder="ยืนยันรหัสผ่าน"><div class="err">'+msg+'</div><div class="row"><button class="ghost" onclick="editPw=false;msg=\'\';render()">ยกเลิก</button><button onclick="savePw()">บันทึกรหัส</button></div>';
+  else h+='<div class="muted" style="margin-bottom:10px">เปิดใช้รหัสผ่านอยู่</div><div class="row"><button class="ghost" onclick="editPw=true;msg=\'\';render()">เปลี่ยนรหัส</button><button class="danger" onclick="rmPw()">ลบรหัส</button></div>';
+  h+='</div><div class="sec"><h2>อัปเดตแอป</h2></div><div class="card"><div class="muted" id="ver" style="margin-bottom:10px">เวอร์ชัน '+APP_VERSION+'</div><button class="ghost" style="width:100%" onclick="checkUpdate()">ตรวจสอบอัปเดต</button><div class="muted" id="updmsg" style="margin-top:8px"></div></div>';
+  return h+'<p class="muted">ข้อมูลเก็บในเครื่องนี้เท่านั้น รหัสผ่านใช้ล็อกหน้าแอป ไม่ใช่การเข้ารหัสข้อมูล</p>'}
+function render(){var V={home:home,tasks:tasks,bell:bell,friends:friends,prof:prof,set:settings,edit:edit,add:add,submit:submitV,prog:progV};document.getElementById("app").innerHTML=V[view]()}
+function go(v,id){if(v==="home")hist=[];else hist.push([view,vid]);view=v;vid=id;editPw=false;msg="";render();window.scrollTo(0,0)}
+function back(){var h=hist.pop()||["home",null];view=h[0];vid=h[1];editPw=false;render();window.scrollTo(0,0)}
+function addTask(){var i=document.getElementById("tt"),t=i.value.trim();if(!t){i.focus();return}
+  S.tasks.push({id:Date.now(),t:t,s:document.getElementById("ts").value.trim(),due:document.getElementById("td").value,d:false,da:null,at:Date.now(),ds:null});save();render();var n=document.getElementById("tt");if(n)n.focus()}
+function tog(id){S.tasks.forEach(function(t){if(t.id===id){t.d=!t.d;t.da=t.d?ymd(new Date()):null;t.ds=t.d?Date.now():null;if(!t.d)t.img=null}});save();render()}
+var pendImg=null,R=7;
+function goSubmit(id){pendImg=null;go("submit",id)}
+function submitV(){var t=S.tasks.filter(function(x){return x.id===vid})[0];if(!t)return hd("ส่งงาน");
+  return hd("ส่งงาน")+'<div class="card"><b>'+esc(t.t)+'</b><div class="muted">'+esc(t.s||"ไม่ระบุวิชา")+'</div></div><div class="card"><div class="muted" style="margin-bottom:8px">แนบรูปงาน (ไม่บังคับ)</div>'+(pendImg?'<img class="pv" alt="รูปที่เลือก" src="'+pendImg+'"><button class="ghost" style="width:100%" onclick="pendImg=null;render()">เอารูปออก</button>':'<button class="ghost" style="width:100%" onclick="document.getElementById(\'pi\').click()">ถ่ายรูป / เลือกรูป</button>')+'<input id="pi" type="file" accept="image/*" hidden onchange="pickImg(this)"></div><button style="width:100%" onclick="doSubmit('+t.id+')">ยืนยันส่งงาน</button><div class="muted" style="margin-top:8px;text-align:center">ไม่แนบรูปก็ส่งได้</div>'}
+function pickImg(inp){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);pendImg=c.toDataURL("image/jpeg",0.7);render()};im.src=fr.result};fr.readAsDataURL(f)}
+function doSubmit(id){S.tasks.forEach(function(t){if(t.id===id){t.d=true;t.da=ymd(new Date());t.ds=Date.now();t.img=pendImg}});pendImg=null;tab="d";save();back()}
+function rmImg(id){S.tasks.forEach(function(t){if(t.id===id)t.img=null});save();render()}
+function dayList(n){var a=[],d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n+1);for(var i=0;i<n;i++){a.push(ymd(d));d.setDate(d.getDate()+1)}return a}
+function pctAt(k){var tot=0,dn=0;S.tasks.forEach(function(t){var c=ymd(new Date(t.at||t.id));if(c<=k){tot++;if(t.d&&(t.da||c)<=k)dn++}});return tot?Math.round(dn/tot*100):0}
+function lineSvg(vals,days,unit,max){
+  var W=320,H=170,L=38,Rr=10,T=12,B=26,w=W-L-Rr,h=H-T-B,n=vals.length,mx=Math.max(max,1);
+  var X=function(i){return L+(n>1?w*i/(n-1):w/2)},Y=function(v){return T+h-h*v/mx};
+  var pts=vals.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join(" ");
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="กราฟเส้น">';
+  [0,.5,1].forEach(function(f){var y=Y(mx*f);s+='<line class="gl" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'"/><text class="tx" x="'+(L-6)+'" y="'+(y+3)+'" text-anchor="end">'+Math.round(mx*f)+unit+'</text>'});
+  s+='<polygon class="ar" points="'+X(0)+','+Y(0)+' '+pts+' '+X(n-1)+','+Y(0)+'"/><polyline class="ln" points="'+pts+'"/>';
+  if(n<=14)vals.forEach(function(v,i){s+='<circle class="dt" cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5"/>'});
+  [0,Math.floor((n-1)/2),n-1].forEach(function(i,j){var q=days[i].split("-");s+='<text class="tx" x="'+X(i)+'" y="'+(H-8)+'" text-anchor="'+(j==0?"start":j==2?"end":"middle")+'">'+(+q[2])+'/'+(+q[1])+'</text>'});
+  return s+'</svg>'}
+function progV(){var days=dayList(R),pc=days.map(pctAt),mn=days.map(function(k){return S.log[k]||0}),all=S.tasks.length,dn=doneN(),now=all?Math.round(dn/all*100):0;
+  return hd("ความคืบหน้าการเรียน")+'<div class="hero" style="min-height:130px"><div style="font-size:18px">ความคืบหน้ารวมตอนนี้</div><div class="big" style="margin-top:12px">'+now+'%</div><div style="margin-top:8px;opacity:.9">ส่งแล้ว '+dn+' จาก '+all+' งาน</div></div><div class="seg" style="margin-top:14px">'+[7,30].map(function(n){return '<button class="'+(R===n?'on':'')+'" onclick="R='+n+';render()">'+n+' วันล่าสุด</button>'}).join("")+'</div>'
+  +'<div class="card"><h2 style="margin-bottom:6px">ความคืบหน้างานที่ส่ง (%)</h2>'+lineSvg(pc,days,"%",100)+'<div class="muted">งานที่ส่งแล้วเทียบกับงานทั้งหมดที่เพิ่มไว้ถึงวันนั้น</div></div>'
+  +'<div class="card"><h2 style="margin-bottom:6px">เวลาอ่านหนังสือ (นาทีต่อวัน)</h2>'+lineSvg(mn,days,"",Math.max(30,Math.max.apply(null,mn)))+'</div>'}
+function saveEdit(id){var t=S.tasks.filter(function(x){return x.id===id})[0];if(!t)return;var n=document.getElementById("et").value.trim();if(!n){document.getElementById("et").focus();return}
+  t.t=n;t.s=document.getElementById("es").value.trim();t.due=document.getElementById("ed").value;var a=new Date(document.getElementById("ea").value).getTime();if(a)t.at=a;save();back()}
+function delTask(id){if(!confirm("ลบการบ้านนี้ใช่ไหม"))return;S.tasks=S.tasks.filter(function(x){return x.id!==id});save();back()}
+function del(id){S.tasks=S.tasks.filter(function(t){return t.id!==id});save();render()}
+function addMin(m){var k=ymd(new Date());S.log[k]=(S.log[k]||0)+m;save();render()}
+function addFriend(){var n=document.getElementById("fn").value.trim();if(!n){document.getElementById("fn").focus();return}
+  S.friends.push({id:"f"+Date.now(),name:n,av:{t:"e",v:EMO[Math.floor(Math.random()*EMO.length)]},min:60+Math.floor(Math.random()*840),done:2+Math.floor(Math.random()*28)});save();render()}
+function delFriend(id){if(!confirm("ลบเพื่อนคนนี้ใช่ไหม"))return;S.friends=S.friends.filter(function(f){return f.id!==id});S.parties.forEach(function(p){p.m=p.m.filter(function(i){return i!==id})});save();back()}
+function addParty(){var n=document.getElementById("pn").value.trim();if(!n){document.getElementById("pn").focus();return}
+  var m=[].slice.call(document.querySelectorAll(".pm:checked")).map(function(c){return c.value});S.parties.push({id:"p"+Date.now(),name:n,m:m});save();render()}
+function delParty(id){if(!confirm("ลบตี้นี้ใช่ไหม"))return;S.parties=S.parties.filter(function(p){return p.id!==id});save();render()}
+function setName(v){S.name=v.trim()||"นักเรียน";save();render()}
+function setEmo(e){S.av={t:"e",v:e};save();render()}
+function setImg(inp){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=160;var x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);S.av={t:"i",v:c.toDataURL("image/jpeg",0.8)};save();render()};im.src=fr.result};fr.readAsDataURL(f)}
+function setTheme(t){S.theme=t;applyTheme();save();render()}
+function setAcc(c){S.accent=c;applyTheme();save();render()}
+function savePw(){var a=document.getElementById("p1").value,b=document.getElementById("p2").value;
+  if(a.length<4){msg="รหัสผ่านต้องมีอย่างน้อย 4 ตัว";render();return}
+  if(a!==b){msg="รหัสผ่านสองช่องไม่ตรงกัน";render();return}
+  S.pw=hash(a);save();editPw=false;msg="";render()}
+function rmPw(){if(confirm("ลบรหัสผ่านใช่ไหม")){S.pw=null;save();render()}}
+function showLock(){var L=document.getElementById("lock");L.hidden=false;
+  L.innerHTML='<div class="box">'+av(S,1).replace('class="av l"','class="av l" style="margin:0 auto 14px"')+'<h1>สวัสดี '+esc(S.name)+'</h1><p class="muted">ใส่รหัสผ่านเพื่อเข้าใช้งาน</p><input id="lp" type="password" placeholder="รหัสผ่าน" style="text-align:center" onkeydown="if(event.key===\'Enter\')unlock()"><div class="err" id="le"></div><button style="width:100%" onclick="unlock()">เข้าใช้งาน</button></div>'}
+function unlock(){var v=document.getElementById("lp").value;if(hash(v)===S.pw){document.getElementById("lock").hidden=true;document.getElementById("lock").innerHTML=""}else{document.getElementById("le").textContent="รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง";document.getElementById("lp").value=""}}
+
+/* ===== ระบบอัปเดตอัตโนมัติ (PWA) ===== */
+var APP_VERSION="1.0.0",swReg=null,reloading=false;
+function showUpd(){document.getElementById("upd").hidden=false}
+function setUpdMsg(t){var m=document.getElementById("updmsg");if(m)m.textContent=t}
+function applyUpdate(){if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}else{location.reload()}}
+function checkUpdate(){
+  if(!swReg){setUpdMsg("ใช้ได้เมื่อเปิดแอปผ่านลิงก์เว็บ (ไม่ใช่ไฟล์ในเครื่อง)");return}
+  setUpdMsg("กำลังตรวจสอบ...");
+  swReg.update().then(function(){setTimeout(function(){setUpdMsg(swReg.waiting||swReg.installing?"พบเวอร์ชันใหม่":"ใช้เวอร์ชันล่าสุดแล้ว")},1200)}).catch(function(){setUpdMsg("ตรวจสอบไม่ได้ ลองเช็กอินเทอร์เน็ต")})}
+function watch(reg){
+  if(reg.waiting&&navigator.serviceWorker.controller)showUpd();
+  reg.addEventListener("updatefound",function(){var w=reg.installing;if(!w)return;w.addEventListener("statechange",function(){if(w.state==="installed"&&navigator.serviceWorker.controller)showUpd()})})}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      swReg=reg;watch(reg);
+      document.addEventListener("visibilitychange",function(){if(!document.hidden)reg.update().catch(function(){})});
+      setInterval(function(){reg.update().catch(function(){})},30*60*1000)
+    }).catch(function(){});
+    var hadCtrl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(reloading||!hadCtrl)return;reloading=true;location.reload()})
+  });
+  document.getElementById("updbtn").addEventListener("click",applyUpdate)
+}
+applyTheme();render();if(S.pw)showLock();
+</script>
+</body>
+</html>
