@@ -1,5 +1,5 @@
 /* เปลี่ยนเลขเวอร์ชันนี้ทุกครั้งที่อัปไฟล์ใหม่ เพื่อให้เครื่องผู้ใช้รู้ว่ามีอัปเดต */
-var VERSION = "1.1.0";
+var VERSION = "1.1.1";
 var CACHE = "homework-" + VERSION;
 var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "extras.js"];
 
