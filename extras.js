@@ -5,7 +5,7 @@
 var FB={apiKey:"",authDomain:"",projectId:"",appId:""};
 
 /* ---------- เตรียมข้อมูล ---------- */
-S.nf=Object.assign({on:false,lead:1,hour:8},S.nf||{});S.nl=S.nl||{};S.mode=S.mode||"";S.bg=S.bg||null;S.code=S.code||null;
+S.nf=Object.assign({on:false,lead:1,hour:8,snd:true},S.nf||{});S.nl=S.nl||{};S.mode=S.mode||"";S.bg=S.bg||null;S.code=S.code||null;
 var _save=window.save,_st,busy=0,fmsg="";
 window.save=function(){_save();clearTimeout(_st);_st=setTimeout(syncMe,3000)};
 /* ลบเพื่อนปลอมของเดิม เหลือเฉพาะเพื่อนที่เพิ่มด้วย ID จริง */
@@ -40,7 +40,12 @@ function toast(m){var e=document.getElementById("tst");if(!e){e=document.createE
 function nfSupported(){return typeof Notification!=="undefined"}
 function nfGranted(){return nfSupported()&&Notification.permission==="granted"}
 function nfStatus(){if(!nfSupported())return "เครื่องนี้ยังไม่รองรับ (iPhone ต้องกด แชร์ > เพิ่มไปยังหน้าจอโฮม แล้วเปิดแอปจากไอคอนก่อน)";if(Notification.permission==="denied")return "การแจ้งเตือนถูกบล็อก ไปอนุญาตได้ในการตั้งค่าเบราว์เซอร์ของเว็บนี้";return nfGranted()&&S.nf.on?"เปิดอยู่ จะเตือนทุกวันจนกว่าจะส่งงาน":"ยังไม่เปิด"}
-function notify(t,b,tag){toast(t+": "+b);if(!nfGranted())return;var o={body:b,icon:"icon-192.png",badge:"icon-192.png",tag:tag||"hw"};
+var AC=null;
+function getAC(){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!AC)AC=new C();if(AC.state==="suspended")AC.resume();return AC}
+document.addEventListener("click",getAC);document.addEventListener("touchend",getAC);
+function beep(){if(!S.nf.snd)return;try{var a=getAC();if(!a)return;var t=a.currentTime;[880,1175,880].forEach(function(f,i){var o=a.createOscillator(),g=a.createGain(),s=t+i*.2;o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.35);o.start(s);o.stop(s+.4)});if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function nfSnd(){S.nf.snd=!S.nf.snd;save();render();if(S.nf.snd)beep()}
+function notify(t,b,tag){toast(t+": "+b);if(!document.hidden)beep();if(!nfGranted())return;var o={body:b,icon:"icon-192.png",badge:"icon-192.png",tag:tag||"hw",silent:false,vibrate:[200,100,200],renotify:true};
   var fb=function(){try{new Notification(t,o)}catch(e){}};
   if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){r?r.showNotification(t,o):fb()}).catch(fb);else fb()}
 function nfOn(){if(!nfSupported()){toast("เครื่องนี้ยังไม่รองรับการแจ้งเตือน");return}
@@ -104,7 +109,7 @@ function xSet(){var n=S.nf,ok=nfGranted()&&n.on;
   var h='<div class="sec"><h2>โหมดธีม</h2></div><div class="card"><div class="mg">'+MODES.map(function(m){return '<button class="'+(S.mode===m[0]?'on':'')+'" onclick="setMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join("")+'</div><div class="muted" style="margin-top:8px">เมื่อเลือกโหมด สีหลักและธีมสว่าง/มืดด้านล่างจะใช้ตามโหมดนั้น</div></div>';
   h+='<div class="sec"><h2>พื้นหลัง</h2></div><div class="card"><button style="width:100%" onclick="document.getElementById(\'bgf\').click()">เลือกรูปพื้นหลังจากเครื่อง</button><input id="bgf" type="file" accept="image/*" hidden onchange="setBg(this)">'+(S.bg?'<img class="pv" alt="ตัวอย่างพื้นหลัง" src="'+S.bg+'" style="margin-top:10px;max-height:160px;object-fit:cover"><button class="ghost" style="width:100%" onclick="rmBg()">เอาพื้นหลังออก</button>':'')+'</div>';
   h+='<div class="sec"><h2>การแจ้งเตือน</h2></div><div class="card"><div class="muted" style="margin-bottom:10px">'+nfStatus()+'</div>';
-  if(ok){h+='<label class="muted">เตือนล่วงหน้า</label><select onchange="nfSet(\'lead\',this.value)" style="margin-bottom:8px">'+[0,1,2,3].map(function(v){return '<option value="'+v+'"'+(n.lead===v?' selected':'')+'>'+(v?v+' วันก่อนกำหนด':'ตอนถึงวันกำหนดส่ง')+'</option>'}).join("")+'</select><label class="muted">เวลาแจ้งเตือน</label><select onchange="nfSet(\'hour\',this.value)" style="margin-bottom:10px">'+[6,7,8,9,12,15,17,18,19,20,21].map(function(v){return '<option value="'+v+'"'+(n.hour===v?' selected':'')+'>'+String(v).padStart(2,"0")+':00 น.</option>'}).join("")+'</select><div class="row"><button class="ghost" onclick="nfTest()">ทดสอบ</button><button class="danger" onclick="nfOff()">ปิดแจ้งเตือน</button></div>'}
+  if(ok){h+='<label class="muted">เตือนล่วงหน้า</label><select onchange="nfSet(\'lead\',this.value)" style="margin-bottom:8px">'+[0,1,2,3].map(function(v){return '<option value="'+v+'"'+(n.lead===v?' selected':'')+'>'+(v?v+' วันก่อนกำหนด':'ตอนถึงวันกำหนดส่ง')+'</option>'}).join("")+'</select><label class="muted">เวลาแจ้งเตือน</label><select onchange="nfSet(\'hour\',this.value)" style="margin-bottom:10px">'+[6,7,8,9,12,15,17,18,19,20,21].map(function(v){return '<option value="'+v+'"'+(n.hour===v?' selected':'')+'>'+String(v).padStart(2,"0")+':00 น.</option>'}).join("")+'</select><button class="ghost" style="width:100%;margin-bottom:8px" onclick="nfSnd()">เสียงแจ้งเตือน: '+(n.snd?"เปิด":"ปิด")+'</button><div class="row"><button class="ghost" onclick="nfTest()">ทดสอบ</button><button class="danger" onclick="nfOff()">ปิดแจ้งเตือน</button></div>'}
   else h+='<button style="width:100%" onclick="nfOn()">เปิดการแจ้งเตือน</button>';
   return h+'</div>'}
 var _set=window.settings;
