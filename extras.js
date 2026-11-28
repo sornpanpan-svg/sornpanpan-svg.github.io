@@ -1,0 +1,120 @@
+/* extras.js : เพิ่มระบบเพื่อนด้วย ID, พื้นหลังจากรูป, แจ้งเตือนกำหนดส่ง, โหมดธีม 6 แบบ
+   วางไฟล์นี้ข้าง index.html แล้วเพิ่มบรรทัด <script src="extras.js"></script> ก่อน </body> */
+
+/* ===== ใส่ค่า Firebase ของคุณตรงนี้ (ไม่ใส่ = ระบบเพื่อนจะยังไม่เปิด) ===== */
+var FB={apiKey:"",authDomain:"",projectId:"",appId:""};
+
+/* ---------- เตรียมข้อมูล ---------- */
+S.nf=Object.assign({on:false,lead:1,hour:8},S.nf||{});S.nl=S.nl||{};S.mode=S.mode||"";S.bg=S.bg||null;S.code=S.code||null;
+var _save=window.save,_st,busy=0,fmsg="";
+window.save=function(){_save();clearTimeout(_st);_st=setTimeout(syncMe,3000)};
+/* ลบเพื่อนปลอมของเดิม เหลือเฉพาะเพื่อนที่เพิ่มด้วย ID จริง */
+S.friends=S.friends.filter(function(f){return f.real});
+S.parties.forEach(function(p){p.m=p.m.filter(function(i){return S.friends.some(function(f){return f.id===i})})});
+_save();
+
+/* ---------- โหมดธีม + พื้นหลัง ---------- */
+var MODES=[["","🎨 ปกติ"],["sakura","🌸 ซากุระ"],["sea","🌊 ทะเล"],["space","🪐 อวกาศ"],["nature","🌿 ธรรมชาติ"],["sunset","🌇 พระอาทิตย์ตก"],["neon","🌃 ไซเบอร์นีออน"]];
+var css=`
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mg button{background:var(--chip);color:var(--text);font-weight:400;padding:0 8px}.mg button.on{background:var(--ink);color:var(--onink);font-weight:600}
+#bgl{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--bgimg,none);background-size:var(--bgsz,cover);background-position:center;background-repeat:var(--bgrp,no-repeat)}
+body.hasbg #app{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(8px)}
+html:root[data-mode=sakura]{--pur:#d6457a;--bg:#fff3f7;--card:#ffe4ec;--text:#3a1624;--muted:#94606f;--line:#f4c3d2;--ink:#8f2a52;--mix:#fff3f7;--chip:#fbd0de;--lime:#ffd6e4;--bgimg:radial-gradient(circle at 20% 10%,#ffd0e0,transparent 45%),radial-gradient(circle at 85% 80%,#ffbcd3,transparent 50%),linear-gradient(#fff3f7,#ffe9f0)}
+html:root[data-mode=sea]{--pur:#0a7fa8;--bg:#eefaff;--card:#d9f1fb;--text:#06293a;--muted:#3f6b7e;--line:#b6e0f0;--ink:#064a66;--mix:#eefaff;--chip:#c4e8f6;--lime:#7fe3e0;--bgimg:linear-gradient(#bdeaff,#e8f9ff 45%,#8fd6ec)}
+html:root[data-mode=space]{--pur:#8b7cff;--bg:#0a0a1f;--card:#171738;--text:#eceaff;--muted:#a4a2d0;--line:#2a2a5a;--ink:#2a2a5e;--mix:#0f0f2a;--chip:#222252;--lime:#7dffe0;--bgimg:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 80px,#ffffffb0,transparent),radial-gradient(1.5px 1.5px at 130px 20px,#cfe,transparent),radial-gradient(circle at 15% 20%,#3b2a8c66,transparent 40%),radial-gradient(circle at 80% 70%,#0e5f9a55,transparent 45%),linear-gradient(#05051a,#0d0d33);--bgsz:150px 150px,150px 150px,150px 150px,cover,cover,cover;--bgrp:repeat,repeat,repeat,no-repeat,no-repeat,no-repeat}
+html:root[data-mode=nature]{--pur:#2f8f4e;--bg:#f2f9ee;--card:#e1f1d9;--text:#14301c;--muted:#53705a;--line:#c5e2b8;--ink:#1f5d34;--mix:#f2f9ee;--chip:#d3ebc7;--bgimg:linear-gradient(#dff3d0,#f4fbe9 50%,#cfe8b8)}
+html:root[data-mode=sunset]{--pur:#e2563b;--bg:#fff4ea;--card:#ffe3cf;--text:#3a1a10;--muted:#8f5b46;--line:#f6c9aa;--ink:#8a2f1d;--mix:#fff4ea;--chip:#fcd5b8;--lime:#ffd166;--bgimg:linear-gradient(#ffd8a8,#ffb199 55%,#e7a6c9)}
+html:root[data-mode=neon]{--pur:#7a3cff;--bg:#0b0b14;--card:#15152a;--text:#f0fbff;--muted:#8fa3c0;--line:#26264a;--ink:#23234a;--mix:#10101e;--chip:#1e1e3a;--lime:#ff2bd6;--bgimg:radial-gradient(circle at 80% 10%,#ff2bd633,transparent 40%),radial-gradient(circle at 10% 80%,#00e5ff2e,transparent 45%),linear-gradient(#07070f,#101024)}
+`;
+var stl=document.createElement("style");stl.textContent=css;document.head.appendChild(stl);
+var bl=document.createElement("div");bl.id="bgl";document.body.insertBefore(bl,document.body.firstChild);
+function applyMode(){var d=document.documentElement;if(S.mode){d.setAttribute("data-mode",S.mode);d.style.removeProperty("--pur")}else d.removeAttribute("data-mode")}
+function applyBg(){document.body.classList.toggle("hasbg",!!S.bg);bl.style.backgroundImage=S.bg?"url("+S.bg+")":"";bl.style.backgroundSize=S.bg?"cover":"";bl.style.backgroundRepeat=S.bg?"no-repeat":""}
+var _at=window.applyTheme;window.applyTheme=function(){_at();applyMode()};
+function setMode(m){S.mode=m;applyTheme();save();render()}
+function setBg(inp){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.bg=c.toDataURL("image/jpeg",0.65);save();applyBg();render()};im.src=fr.result};fr.readAsDataURL(f);inp.value=""}
+function rmBg(){S.bg=null;save();applyBg();render()}
+
+/* ---------- toast + แจ้งเตือน ---------- */
+function toast(m){var e=document.getElementById("tst");if(!e){e=document.createElement("div");e.id="tst";e.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:496px;margin:0 auto;background:var(--ink);color:var(--onink);padding:12px 16px;border-radius:14px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.25)";document.body.appendChild(e)}e.textContent=m;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true},4000)}
+function nfSupported(){return typeof Notification!=="undefined"}
+function nfGranted(){return nfSupported()&&Notification.permission==="granted"}
+function nfStatus(){if(!nfSupported())return "เครื่องนี้ยังไม่รองรับ (iPhone ต้องกด แชร์ > เพิ่มไปยังหน้าจอโฮม แล้วเปิดแอปจากไอคอนก่อน)";if(Notification.permission==="denied")return "การแจ้งเตือนถูกบล็อก ไปอนุญาตได้ในการตั้งค่าเบราว์เซอร์ของเว็บนี้";return nfGranted()&&S.nf.on?"เปิดอยู่ จะเตือนทุกวันจนกว่าจะส่งงาน":"ยังไม่เปิด"}
+function notify(t,b,tag){toast(t+": "+b);if(!nfGranted())return;var o={body:b,icon:"icon-192.png",badge:"icon-192.png",tag:tag||"hw"};
+  var fb=function(){try{new Notification(t,o)}catch(e){}};
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){r?r.showNotification(t,o):fb()}).catch(fb);else fb()}
+function nfOn(){if(!nfSupported()){toast("เครื่องนี้ยังไม่รองรับการแจ้งเตือน");return}
+  Notification.requestPermission().then(function(p){S.nf.on=p==="granted";save();render();if(S.nf.on)notify("เปิดแจ้งเตือนแล้ว","จะเตือนเมื่อการบ้านถึงกำหนดส่ง","hwtest")})}
+function nfOff(){S.nf.on=false;save();render()}
+function nfSet(k,v){S.nf[k]=+v;save();checkDue()}
+function nfTest(){notify("ทดสอบแจ้งเตือน","ถ้าเห็นข้อความนี้ แปลว่าใช้งานได้แล้ว","hwtest")}
+function checkDue(){var n=S.nf;if(!n.on||!nfGranted())return;var now=new Date(),today=ymd(now),t0=new Date(today+"T00:00"),fired=false;
+  Object.keys(S.nl).forEach(function(k){if(k.split("|")[1]!==today)delete S.nl[k]});
+  S.tasks.forEach(function(t){if(t.d||!t.due)return;var due=new Date(t.due+"T00:00"),trig=new Date(due);trig.setDate(trig.getDate()-n.lead);trig.setHours(+n.hour,0,0,0);
+    var days=Math.round((due-t0)/864e5),key=t.id+"|"+today;if(now<trig||days<-3||S.nl[key])return;
+    S.nl[key]=1;fired=true;
+    notify("ถึงเวลาส่งการบ้าน: "+t.t,(t.s?t.s+" · ":"")+(days<0?"เลยกำหนดมา "+(-days)+" วันแล้ว":days===0?"ถึงกำหนดส่งวันนี้ ส่งได้เลย":"อีก "+days+" วันจะถึงกำหนด"),"hw"+t.id)});
+  if(fired)_save()}
+
+/* ---------- เพื่อนด้วย ID (Firebase) ---------- */
+function loadJs(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+var fbp=null,V="10.12.2",G="https://www.gstatic.com/firebasejs/"+V+"/firebase-";
+function fbInit(){if(fbp)return fbp;
+  fbp=loadJs(G+"app-compat.js").then(function(){return Promise.all([loadJs(G+"auth-compat.js"),loadJs(G+"firestore-compat.js")])})
+  .then(function(){firebase.initializeApp(FB);return firebase.auth().signInAnonymously()}).then(function(){return firebase.firestore()})
+  .catch(function(e){fbp=null;throw e});return fbp}
+function genCode(){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<8;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function fmtCode(c){return c.slice(0,4)+"-"+c.slice(4)}
+function normCode(s){return String(s).toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function cleanUser(x){var a=x.av||{},av={t:"e",v:"🙂"};
+  if(a.t==="i"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.v))av=a;else if(a.t==="e"&&typeof a.v==="string")av={t:"e",v:esc(a.v.slice(0,8))};
+  return{name:String(x.name||"เพื่อน").slice(0,30),av:av,min:Math.max(0,+x.min||0),done:Math.max(0,+x.done||0)}}
+function syncMe(){if(!FB.apiKey||busy)return;busy=1;
+  fbInit().then(function(db){var m=meP(),data={owner:firebase.auth().currentUser.uid,name:m.name,av:m.av,min:m.min,done:m.done,ts:Date.now()};
+    var put=function(){return db.collection("users").doc(S.code).set(data)};
+    if(S.code)return put();
+    var tryN=function(n){var c=genCode();return db.collection("users").doc(c).get().then(function(d){if(d.exists&&n<5)return tryN(n+1);S.code=c;_save();return put()})};
+    return tryN(0)}).then(function(){busy=0;if(view==="friends")render()},function(){busy=0})}
+function refreshFriends(){var l=S.friends.filter(function(f){return f.real});if(!l.length||!FB.apiKey)return;
+  fbInit().then(function(db){return Promise.all(l.map(function(f){return db.collection("users").doc(f.id).get().then(function(d){if(d.exists)Object.assign(f,cleanUser(d.data()))})}))})
+  .then(function(){_save();if((view==="friends"||view==="prof")&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||""))render()}).catch(function(){})}
+function addById(){var i=document.getElementById("fid"),c=normCode(i.value);
+  if(c.length!==8){fmsg="ID ต้องมี 8 ตัว เช่น AB12-CD34";render();return}
+  if(c===S.code){fmsg="นี่คือ ID ของคุณเอง";render();return}
+  if(S.friends.some(function(f){return f.id===c})){fmsg="เพิ่มเพื่อนคนนี้ไว้แล้ว";render();return}
+  fmsg="กำลังค้นหา...";render();
+  fbInit().then(function(db){return db.collection("users").doc(c).get()}).then(function(d){
+    if(!d.exists)fmsg="ไม่พบ ID นี้ ตรวจตัวอักษรอีกครั้ง";
+    else{S.friends.push(Object.assign({id:c,real:1},cleanUser(d.data())));save();fmsg="เพิ่มเพื่อนแล้ว"}render()
+  }).catch(function(){fmsg="เชื่อมต่อไม่ได้ ลองเช็กอินเทอร์เน็ต";render()})}
+function copyText(t){navigator.clipboard.writeText(t).then(function(){toast("คัดลอกแล้ว")}).catch(function(){toast("คัดลอกไม่ได้")})}
+function copyId(){if(S.code)copyText(fmtCode(S.code))}
+function shareId(){if(!S.code)return;var t="เพิ่มเพื่อนใน สมุดการบ้าน ด้วย ID: "+fmtCode(S.code)+"\nhttps://sornpanpan-svg.github.io";navigator.share?navigator.share({text:t}).catch(function(){}):copyText(t)}
+
+/* ---------- ต่อเข้ากับหน้าเดิม ---------- */
+var _fr=window.friends;
+window.friends=function(){if(ft!=="f")return _fr();
+  var h=hd("เพื่อนและตี้")+'<div class="seg">'+[["f","เพื่อน"],["p","ตี้"],["r","อันดับ"]].map(function(x){return '<button class="'+(ft===x[0]?'on':'')+'" onclick="ft=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
+  if(!FB.apiKey)return h+'<div class="card muted">ระบบเพื่อนยังไม่ได้เชื่อมเซิร์ฟเวอร์ ต้องใส่ค่า Firebase ที่บรรทัดบนสุดของไฟล์ extras.js ก่อน</div>';
+  h+='<div class="card" style="text-align:center"><div class="muted">ID ของฉัน</div><div style="font-size:30px;font-weight:700;letter-spacing:2px;color:var(--pur);margin:4px 0 10px">'+(S.code?fmtCode(S.code):"กำลังสร้าง...")+'</div><div class="row" style="margin:0"><button class="ghost" onclick="copyId()">คัดลอก ID</button><button onclick="shareId()">ส่งให้เพื่อน</button></div></div>';
+  h+='<div class="card"><div class="row"><input id="fid" placeholder="ใส่ ID เพื่อน เช่น AB12-CD34" autocapitalize="characters" onkeydown="if(event.key===\'Enter\')addById()"><button style="flex:none" onclick="addById()">เพิ่ม</button></div><div class="muted">'+esc(fmsg)+'</div></div>';
+  return h+(S.friends.length?S.friends.map(function(f){return '<button class="who" onclick="go(\'prof\',\''+f.id+'\')">'+av(f,0)+'<div class="t">'+esc(f.name)+'<div class="muted">'+fmtM(f.min)+'</div></div><span class="pts">'+sc(f)+' แต้ม</span></button>'}).join(""):'<div class="card muted">ยังไม่มีเพื่อน ขอ ID จากเพื่อนที่โหลดแอปนี้แล้วใส่ด้านบนได้เลย</div>')};
+
+function xSet(){var n=S.nf,ok=nfGranted()&&n.on;
+  var h='<div class="sec"><h2>โหมดธีม</h2></div><div class="card"><div class="mg">'+MODES.map(function(m){return '<button class="'+(S.mode===m[0]?'on':'')+'" onclick="setMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join("")+'</div><div class="muted" style="margin-top:8px">เมื่อเลือกโหมด สีหลักและธีมสว่าง/มืดด้านล่างจะใช้ตามโหมดนั้น</div></div>';
+  h+='<div class="sec"><h2>พื้นหลัง</h2></div><div class="card"><button style="width:100%" onclick="document.getElementById(\'bgf\').click()">เลือกรูปพื้นหลังจากเครื่อง</button><input id="bgf" type="file" accept="image/*" hidden onchange="setBg(this)">'+(S.bg?'<img class="pv" alt="ตัวอย่างพื้นหลัง" src="'+S.bg+'" style="margin-top:10px;max-height:160px;object-fit:cover"><button class="ghost" style="width:100%" onclick="rmBg()">เอาพื้นหลังออก</button>':'')+'</div>';
+  h+='<div class="sec"><h2>การแจ้งเตือน</h2></div><div class="card"><div class="muted" style="margin-bottom:10px">'+nfStatus()+'</div>';
+  if(ok){h+='<label class="muted">เตือนล่วงหน้า</label><select onchange="nfSet(\'lead\',this.value)" style="margin-bottom:8px">'+[0,1,2,3].map(function(v){return '<option value="'+v+'"'+(n.lead===v?' selected':'')+'>'+(v?v+' วันก่อนกำหนด':'ตอนถึงวันกำหนดส่ง')+'</option>'}).join("")+'</select><label class="muted">เวลาแจ้งเตือน</label><select onchange="nfSet(\'hour\',this.value)" style="margin-bottom:10px">'+[6,7,8,9,12,15,17,18,19,20,21].map(function(v){return '<option value="'+v+'"'+(n.hour===v?' selected':'')+'>'+String(v).padStart(2,"0")+':00 น.</option>'}).join("")+'</select><div class="row"><button class="ghost" onclick="nfTest()">ทดสอบ</button><button class="danger" onclick="nfOff()">ปิดแจ้งเตือน</button></div>'}
+  else h+='<button style="width:100%" onclick="nfOn()">เปิดการแจ้งเตือน</button>';
+  return h+'</div>'}
+var _set=window.settings;
+window.settings=function(){return _set().replace('<div class="sec"><h2>ธีม</h2></div>',function(m){return xSet()+m})};
+var _go=window.go;
+window.go=function(v,id){_go(v,id);if(v==="friends"){syncMe();refreshFriends()}};
+
+/* ---------- เริ่มทำงาน ---------- */
+applyTheme();applyBg();render();
+setTimeout(function(){checkDue();syncMe();refreshFriends()},1500);
+setInterval(checkDue,60000);
+setInterval(function(){if(!document.hidden)refreshFriends()},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){checkDue();syncMe();refreshFriends()}});
