@@ -2,7 +2,7 @@
    วางไฟล์นี้ข้าง index.html แล้วเพิ่มบรรทัด <script src="extras.js"></script> ก่อน </body> */
 
 /* ===== ใส่ค่า Firebase ของคุณตรงนี้ (ไม่ใส่ = ระบบเพื่อนจะยังไม่เปิด) ===== */
-var FB={apiKey:"",authDomain:"",projectId:"",appId:""};
+var FB={apiKey:"AIzaSyAMG_-H_KFuVKSp6yZXsWVxX87XiA-vOv4",authDomain:"sornpan.firebaseapp.com",projectId:"sornpan",appId:"1:933304929485:web:342f19a140144bbbff6d84"};
 
 /* ---------- เตรียมข้อมูล ---------- */
 S.nf=Object.assign({on:false,lead:1,hour:8,snd:true},S.nf||{});S.nl=S.nl||{};S.mode=S.mode||"";S.bg=S.bg||null;S.code=S.code||null;
