@@ -38,6 +38,9 @@ function pushRegister(){
     return firebase.messaging().getToken({vapidKey:PUSH.vapid});
   }).then(function(tok){
     if(tok){S.pt=tok;_save();pushSync()}
+    /* ให้ service worker ตัวใหม่ถูกโหลดแทนตัวเก่า */
+    navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){
+      var u=(r.active&&r.active.scriptURL)||"";if(u.indexOf("firebase-messaging-sw")>-1)r.update().catch(function(){})})}).catch(function(){});
   });
 }
 
