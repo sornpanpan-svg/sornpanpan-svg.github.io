@@ -48,5 +48,24 @@ const db=admin.firestore();
     }
     await doc.ref.update({sent:done});
   }
+  /* แจ้งเตือนคำขอเป็นเพื่อนใหม่ (ส่งครั้งเดียวต่อคำขอ) */
+  const rs=await db.collection("requests").where("pushed","==",false).get();
+  for(const r of rs.docs){
+    const q=r.data();
+    if(q.status!=="pending"){await r.ref.update({pushed:true});continue}
+    const pd=await db.collection("push").doc(q.toUid).get();
+    const pv=pd.exists?pd.data():null;
+    if(pv&&pv.on&&pv.token){
+      try{
+        await admin.messaging().send({
+          token:pv.token,
+          data:{title:"คำขอเป็นเพื่อนใหม่",body:(q.name||"มีคนหนึ่ง")+" อยากเป็นเพื่อนกับคุณ เปิดแอปเพื่อกดยอมรับ",tag:"hwreq"+r.id},
+          webpush:{headers:{Urgency:"high",TTL:"7200"}}
+        });
+        sent++;
+      }catch(e){console.error("request push failed:",String(e.code||e));continue}
+    }
+    await r.ref.update({pushed:true});
+  }
   console.log("sent",sent);
 })().catch(e=>{console.error(e);process.exit(1)});

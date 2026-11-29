@@ -18,6 +18,7 @@ var MODES=[["","🎨 ปกติ"],["sakura","🌸 ซากุระ"],["sea",
 var css=`
 .mg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mg button{background:var(--chip);color:var(--text);font-weight:400;padding:0 8px}.mg button.on{background:var(--ink);color:var(--onink);font-weight:600}
 #bgl{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--bgimg,none);background-size:var(--bgsz,cover);background-position:center;background-repeat:var(--bgrp,no-repeat)}
+.hname{font-size:clamp(30px,10vw,44px)!important;font-weight:700;line-height:1.15;letter-spacing:-.3px;overflow-wrap:anywhere;word-break:break-word;color:var(--text);margin:0}
 body.hasbg #app{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(8px)}
 html:root[data-mode=sakura]{--pur:#d6457a;--bg:#fff3f7;--card:#ffe4ec;--text:#3a1624;--muted:#94606f;--line:#f4c3d2;--ink:#8f2a52;--mix:#fff3f7;--chip:#fbd0de;--lime:#ffd6e4;--bgimg:radial-gradient(circle at 20% 10%,#ffd0e0,transparent 45%),radial-gradient(circle at 85% 80%,#ffbcd3,transparent 50%),linear-gradient(#fff3f7,#ffe9f0)}
 html:root[data-mode=sea]{--pur:#0a7fa8;--bg:#eefaff;--card:#d9f1fb;--text:#06293a;--muted:#3f6b7e;--line:#b6e0f0;--ink:#064a66;--mix:#eefaff;--chip:#c4e8f6;--lime:#7fe3e0;--bgimg:linear-gradient(#bdeaff,#e8f9ff 45%,#8fd6ec)}
@@ -30,7 +31,12 @@ var stl=document.createElement("style");stl.textContent=css;document.head.append
 var bl=document.createElement("div");bl.id="bgl";document.body.insertBefore(bl,document.body.firstChild);
 function applyMode(){var d=document.documentElement;if(S.mode){d.setAttribute("data-mode",S.mode);d.style.removeProperty("--pur")}else d.removeAttribute("data-mode")}
 function applyBg(){document.body.classList.toggle("hasbg",!!S.bg);bl.style.backgroundImage=S.bg?"url("+S.bg+")":"";bl.style.backgroundSize=S.bg?"cover":"";bl.style.backgroundRepeat=S.bg?"no-repeat":""}
-var _at=window.applyTheme;window.applyTheme=function(){_at();applyMode()};
+var _at=window.applyTheme;window.applyTheme=function(){_at();applyMode();syncBar()};
+function syncBar(){var c=(getComputedStyle(document.documentElement).getPropertyValue("--bg")||"").trim()||"#ffffff";
+  var ms=document.querySelectorAll('meta[name="theme-color"]');
+  if(!ms.length){var m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);ms=[m]}
+  for(var i=0;i<ms.length;i++){ms[i].removeAttribute("media");ms[i].setAttribute("content",c)}}
+if(window.matchMedia){var _mq=matchMedia("(prefers-color-scheme: dark)");if(_mq.addEventListener)_mq.addEventListener("change",function(){setTimeout(syncBar,60)})}
 function setMode(m){S.mode=m;applyTheme();save();render()}
 function setBg(inp){var f=inp.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.bg=c.toDataURL("image/jpeg",0.65);save();applyBg();render()};im.src=fr.result};fr.readAsDataURL(f);inp.value=""}
 function rmBg(){S.bg=null;save();applyBg();render()}
@@ -85,13 +91,48 @@ function refreshFriends(){var l=S.friends.filter(function(f){return f.real});if(
   .then(function(){_save();if((view==="friends"||view==="prof")&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||""))render()}).catch(function(){})}
 function addById(){var i=document.getElementById("fid"),c=normCode(i.value);
   if(c.length!==8){fmsg="ID ต้องมี 8 ตัว เช่น AB12-CD34";render();return}
+  if(!S.code){fmsg="กำลังสร้าง ID ของคุณ ลองอีกครั้งในไม่กี่วินาที";syncMe();render();return}
   if(c===S.code){fmsg="นี่คือ ID ของคุณเอง";render();return}
-  if(S.friends.some(function(f){return f.id===c})){fmsg="เพิ่มเพื่อนคนนี้ไว้แล้ว";render();return}
-  fmsg="กำลังค้นหา...";render();
-  fbInit().then(function(db){return db.collection("users").doc(c).get()}).then(function(d){
-    if(!d.exists)fmsg="ไม่พบ ID นี้ ตรวจตัวอักษรอีกครั้ง";
-    else{S.friends.push(Object.assign({id:c,real:1},cleanUser(d.data())));save();fmsg="เพิ่มเพื่อนแล้ว"}render()
-  }).catch(function(){fmsg="เชื่อมต่อไม่ได้ ลองเช็กอินเทอร์เน็ต";render()})}
+  if(S.friends.some(function(f){return f.id===c})){fmsg="เป็นเพื่อนกันอยู่แล้ว";render();return}
+  fmsg="กำลังส่งคำขอ...";render();
+  fbInit().then(function(db){var uid=firebase.auth().currentUser.uid;
+    return db.collection("users").doc(c).get().then(function(d){
+      if(!d.exists){fmsg="ไม่พบ ID นี้ ตรวจตัวอักษรอีกครั้ง";render();return}
+      var u=d.data(),me=meP(),a=me.av&&me.av.t==="e"?String(me.av.v).slice(0,8):"🙂",id=c+"_"+S.code,ref=db.collection("requests").doc(id);
+      return ref.delete().catch(function(){}).then(function(){return ref.set({from:S.code,to:c,fromUid:uid,toUid:u.owner,name:String(me.name||"เพื่อน").slice(0,30),toName:String(u.name||"เพื่อน").slice(0,30),av:a,status:"pending",pushed:false,ts:Date.now()})}).then(function(){
+        i.value="";fmsg="ส่งคำขอถึง "+String(u.name||"เพื่อน").slice(0,30)+" แล้ว รอเพื่อนกดยอมรับ";refreshReq();render()})})
+  }).catch(function(){fmsg="ส่งคำขอไม่ได้ ลองเช็กอินเทอร์เน็ตแล้วลองใหม่";render()})}
+
+/* ---------- คำขอเป็นเพื่อน: รับ / ยอมรับ / ปฏิเสธ ---------- */
+var REQ=[],OUT=[],reqLoaded=0,reqBusy=0;
+function refreshReq(){if(!FB.apiKey||!S.code||reqBusy)return;reqBusy=1;
+  fbInit().then(function(db){var uid=firebase.auth().currentUser.uid;
+    return Promise.all([db.collection("requests").where("toUid","==",uid).where("status","==","pending").get(),db.collection("requests").where("fromUid","==",uid).get()]).then(function(r){
+      var inc=r[0].docs.map(function(d){var q=d.data();q.id=d.id;return q});
+      var nw=inc.filter(function(q){return !REQ.some(function(o){return o.id===q.id})});
+      if(nw.length){if(reqLoaded)notify("คำขอเป็นเพื่อนใหม่",nw.map(function(q){return q.name}).join(", ")+" อยากเป็นเพื่อนกับคุณ","hwreq");else toast("มีคำขอเป็นเพื่อน "+inc.length+" คำขอ ดูได้ที่หน้าเพื่อน")}
+      REQ=inc;reqLoaded=1;OUT=[];var ps=[];
+      r[1].docs.forEach(function(d){var q=d.data();
+        if(q.status==="pending")OUT.push(q);
+        else if(q.status==="accepted"){
+          if(!S.friends.some(function(f){return f.id===q.to}))ps.push(db.collection("users").doc(q.to).get().then(function(u){if(u.exists){S.friends.push(Object.assign({id:q.to,real:1},cleanUser(u.data())));fmsg=(q.toName||"เพื่อน")+" ยอมรับเป็นเพื่อนแล้ว";notify("เป็นเพื่อนกันแล้ว",(q.toName||"เพื่อน")+" ยอมรับคำขอของคุณ","hwreq")}}));
+          ps.push(d.ref.delete())}
+        else if(q.status==="declined"){fmsg=(q.toName||"เพื่อน")+" ยังไม่ได้ยอมรับคำขอ";ps.push(d.ref.delete())}});
+      return Promise.all(ps)})
+  }).then(function(){reqBusy=0;_save();if(view==="friends"&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||""))render()}).catch(function(){reqBusy=0})}
+function ansReq(id,ok){var q=REQ.filter(function(x){return x.id===id})[0];if(!q)return;
+  fbInit().then(function(db){return db.collection("requests").doc(id).update({status:ok?"accepted":"declined"}).then(function(){
+    REQ=REQ.filter(function(x){return x.id!==id});
+    if(!ok){fmsg="ปฏิเสธคำขอของ "+q.name+" แล้ว";render();return}
+    if(S.friends.some(function(f){return f.id===q.from})){render();return}
+    return db.collection("users").doc(q.from).get().then(function(u){
+      if(u.exists){S.friends.push(Object.assign({id:q.from,real:1},cleanUser(u.data())));save();fmsg="เป็นเพื่อนกับ "+q.name+" แล้ว"}render()})})
+  }).catch(function(){toast("ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง")})}
+function reqCards(){var h="";
+  if(REQ.length)h+='<div class="card"><div style="font-weight:700;margin-bottom:10px">คำขอเป็นเพื่อน ('+REQ.length+')</div>'+REQ.map(function(q){
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">'+av({name:q.name,av:{t:"e",v:esc(q.av||"🙂")}},0)+'<div class="t">'+esc(q.name)+'<div class="muted">อยากเป็นเพื่อนกับคุณ</div></div></div><div class="row" style="margin:0 0 14px"><button class="ghost" onclick="ansReq(\''+esc(q.id)+'\',0)">ปฏิเสธ</button><button onclick="ansReq(\''+esc(q.id)+'\',1)">ยอมรับ</button></div>'}).join("")+'</div>';
+  if(OUT.length)h+='<div class="card muted">รอเพื่อนยอมรับ: '+OUT.map(function(q){return esc(q.toName||fmtCode(q.to))}).join(", ")+'</div>';
+  return h}
 function copyText(t){navigator.clipboard.writeText(t).then(function(){toast("คัดลอกแล้ว")}).catch(function(){toast("คัดลอกไม่ได้")})}
 function copyId(){if(S.code)copyText(fmtCode(S.code))}
 function shareId(){if(!S.code)return;var t="เพิ่มเพื่อนใน สมุดการบ้าน ด้วย ID: "+fmtCode(S.code)+"\nhttps://sornpanpan-svg.github.io";navigator.share?navigator.share({text:t}).catch(function(){}):copyText(t)}
@@ -101,9 +142,10 @@ var _fr=window.friends;
 window.friends=function(){if(ft!=="f")return _fr();
   var h=hd("เพื่อนและตี้")+'<div class="seg">'+[["f","เพื่อน"],["p","ตี้"],["r","อันดับ"]].map(function(x){return '<button class="'+(ft===x[0]?'on':'')+'" onclick="ft=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
   if(!FB.apiKey)return h+'<div class="card muted">ระบบเพื่อนยังไม่ได้เชื่อมเซิร์ฟเวอร์ ต้องใส่ค่า Firebase ที่บรรทัดบนสุดของไฟล์ extras.js ก่อน</div>';
+  h+=reqCards();
   h+='<div class="card" style="text-align:center"><div class="muted">ID ของฉัน</div><div style="font-size:30px;font-weight:700;letter-spacing:2px;color:var(--pur);margin:4px 0 10px">'+(S.code?fmtCode(S.code):"กำลังสร้าง...")+'</div><div class="row" style="margin:0"><button class="ghost" onclick="copyId()">คัดลอก ID</button><button onclick="shareId()">ส่งให้เพื่อน</button></div></div>';
   h+='<div class="card"><div class="row"><input id="fid" placeholder="ใส่ ID เพื่อน เช่น AB12-CD34" autocapitalize="characters" onkeydown="if(event.key===\'Enter\')addById()"><button style="flex:none" onclick="addById()">เพิ่ม</button></div><div class="muted">'+esc(fmsg)+'</div></div>';
-  return h+(S.friends.length?S.friends.map(function(f){return '<button class="who" onclick="go(\'prof\',\''+f.id+'\')">'+av(f,0)+'<div class="t">'+esc(f.name)+'<div class="muted">'+fmtM(f.min)+'</div></div><span class="pts">'+sc(f)+' แต้ม</span></button>'}).join(""):'<div class="card muted">ยังไม่มีเพื่อน ขอ ID จากเพื่อนที่โหลดแอปนี้แล้วใส่ด้านบนได้เลย</div>')};
+  return h+(S.friends.length?S.friends.map(function(f){return '<button class="who" onclick="go(\'prof\',\''+f.id+'\')">'+av(f,0)+'<div class="t">'+esc(f.name)+'<div class="muted">'+fmtM(f.min)+'</div></div><span class="pts">'+sc(f)+' แต้ม</span></button>'}).join(""):'<div class="card muted">ยังไม่มีเพื่อน ขอ ID จากเพื่อนแล้วกดเพิ่ม เพื่อนจะได้รับคำขอและกดยอมรับ</div>')};
 
 function xSet(){var n=S.nf,ok=nfGranted()&&n.on;
   var h='<div class="sec"><h2>โหมดธีม</h2></div><div class="card"><div class="mg">'+MODES.map(function(m){return '<button class="'+(S.mode===m[0]?'on':'')+'" onclick="setMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join("")+'</div><div class="muted" style="margin-top:8px">เมื่อเลือกโหมด สีหลักและธีมสว่าง/มืดด้านล่างจะใช้ตามโหมดนั้น</div></div>';
@@ -115,11 +157,22 @@ function xSet(){var n=S.nf,ok=nfGranted()&&n.on;
 var _set=window.settings;
 window.settings=function(){return _set().replace('<div class="sec"><h2>ธีม</h2></div>',function(m){return xSet()+m})};
 var _go=window.go;
-window.go=function(v,id){_go(v,id);if(v==="friends"){syncMe();refreshFriends()}};
+window.go=function(v,id){_go(v,id);if(v==="friends"){syncMe();refreshFriends();refreshReq()}};
+
+/* ---------- หน้าแรก: เอาคำทักทายออก แสดงชื่อผู้ใช้ตัวใหญ่ ---------- */
+function myName(){try{return String(meP().name||"").trim()}catch(e){return""}}
+function fixGreeting(){var app=document.getElementById("app"),nm=myName();if(!app||!nm)return;
+  var all=app.querySelectorAll("h1,h2,h3,div,span,p,b,strong");
+  for(var i=0;i<all.length;i++){var e=all[i];if(e.children.length||e.classList.contains("hname"))continue;
+    if(!/^สวัสดี.{0,24}$/.test(e.textContent.trim()))continue;
+    e.textContent=nm;e.classList.add("hname");
+    [e.previousElementSibling,e.nextElementSibling].forEach(function(x){if(x&&x.textContent.trim()===nm)x.style.display="none"});
+    break}}
+var _rn=window.render;window.render=function(){var r=_rn.apply(this,arguments);try{fixGreeting();syncBar()}catch(e){}return r};
 
 /* ---------- เริ่มทำงาน ---------- */
 applyTheme();applyBg();render();
-setTimeout(function(){checkDue();syncMe();refreshFriends()},1500);
+setTimeout(function(){checkDue();syncMe();refreshFriends();refreshReq()},1500);
 setInterval(checkDue,60000);
-setInterval(function(){if(!document.hidden)refreshFriends()},60000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden){checkDue();syncMe();refreshFriends()}});
+setInterval(function(){if(!document.hidden){refreshFriends();refreshReq()}},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){checkDue();syncMe();refreshFriends();refreshReq()}});
