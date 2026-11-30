@@ -30,13 +30,36 @@ html:root[data-mode=neon]{--pur:#7a3cff;--bg:#0b0b14;--card:#15152a;--text:#f0fb
 .bdg .b{background:var(--card);border-radius:20px;padding:14px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.45;filter:grayscale(1)}
 .bdg .b.on{opacity:1;filter:none;background:color-mix(in srgb,var(--pur) 14%,var(--mix));box-shadow:inset 0 0 0 2px var(--lime)}
 .bdg i{font-style:normal;font-size:30px}.bdg b{font-size:15px}.bdg span{font-size:12px;color:var(--muted)}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
-#nav button{background:transparent;color:var(--muted);min-height:50px;flex:1;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:400;border-radius:0}
-#nav button i{font-style:normal;font-size:22px;line-height:1}#nav button.on{color:var(--text);font-weight:700}
-#nav button.plus i{width:46px;height:46px;border-radius:50%;background:var(--lime);color:#000;display:flex;align-items:center;justify-content:center;font-size:28px}
-#app{padding-bottom:100px!important}.post img{width:100%;border-radius:14px;margin:8px 0}
+#app{padding-bottom:104px!important}.post img{width:100%;border-radius:14px;margin:8px 0}
 `;
-var stl=document.createElement("style");stl.textContent=css;document.head.appendChild(stl);
+css+=`
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.10);display:flex;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#nav button{background:transparent;color:var(--text);flex:1;min-height:52px;padding:0;border-radius:0;display:flex;align-items:center;justify-content:center;position:relative}
+#nav .pl{width:64px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+#nav button.on .pl{background:var(--card)}
+#nav svg{width:28px;height:28px;display:block}
+#nav .nb{position:absolute;top:1px;left:calc(50% + 6px);min-width:22px;height:22px;border-radius:11px;background:#f33a5a;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg)}
+#nav .nav-av{width:30px;height:30px;border-radius:50%;overflow:hidden;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:18px;border:1.5px solid var(--line)}
+#nav button.on .nav-av{border-color:var(--text)}
+#nav .nav-av img{width:100%;height:100%;object-fit:cover}
+.cal{background:var(--card);border-radius:24px;padding:16px 12px 12px}
+.cal .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 4px}
+.cal .ch b{font-size:19px}
+.cal .ch .cn{display:flex;gap:6px;align-items:center}
+.cal .ch button{min-height:36px;width:36px;padding:0;border-radius:50%;background:var(--bg);color:var(--text);font-size:20px;line-height:1}
+.cal .ch button.td{width:auto;padding:0 12px;font-size:14px;border-radius:18px;font-weight:600}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cg .dw{font-size:13px;color:var(--muted);padding:4px 0}
+.cg .dw:first-child,.cg .dw:last-child{color:#d64545}
+.cg button.cdy{min-height:0;height:44px;padding:0;border-radius:14px;background:transparent;color:var(--text);font-weight:400;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.cg button.cdy.to{box-shadow:inset 0 0 0 2px var(--pur);font-weight:700}
+.cg button.cdy.sel{background:var(--ink);color:var(--onink)}
+.cg .dd{width:6px;height:6px;border-radius:50%;background:transparent}
+.cg .dd.p{background:var(--pur)}.cg .dd.l{background:#e04a4a}.cg .dd.k{background:var(--lime);box-shadow:0 0 0 1px var(--pur)}
+.cal .lg{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.cal .lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.cday{margin-top:14px}.cday h2{font-size:16px;margin-bottom:8px}
+`;var stl=document.createElement("style");stl.textContent=css;document.head.appendChild(stl);
 var bl=document.createElement("div");bl.id="bgl";document.body.insertBefore(bl,document.body.firstChild);
 function applyMode(){var d=document.documentElement;if(S.mode){d.setAttribute("data-mode",S.mode);d.style.removeProperty("--pur")}else d.removeAttribute("data-mode")}
 function applyBg(){document.body.classList.toggle("hasbg",!!S.bg);bl.style.backgroundImage=S.bg?"url("+S.bg+")":"";bl.style.backgroundSize=S.bg?"cover":"";bl.style.backgroundRepeat=S.bg?"no-repeat":""}
@@ -187,7 +210,7 @@ function refreshPosts(){if(!FB.apiKey||pbusy)return;var ids=[S.code].concat(S.fr
   .then(function(rs){var l=[];rs.forEach(function(r){r.docs.forEach(function(d){var p=cleanPost(d.id,d.data());if(p.img)l.push(p)})});l.sort(function(a,b){return b.ts-a.ts});POSTS=l.slice(0,60);pbusy=0;if(/feed|prof/.test(view)&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||""))render()}).catch(function(){pbusy=0})}
 function pcard(p,mine){return '<div class="card post"><div style="display:flex;align-items:center;gap:10px">'+av({av:p.av},0)+'<div class="t"><b>'+esc(p.name)+'</b><div class="muted">'+fmtT(p.ts)+'</div></div>'+(mine?'<button class="x" onclick="delPost(\''+p.id+'\')">🗑</button>':'')+'</div><img alt="" src="'+p.img+'">'+(p.text?'<div>'+esc(p.text)+'</div>':'')+'</div>'}
 function delPost(id){if(!confirm("ลบโพสต์นี้ใช่ไหม"))return;fbInit().then(function(db){return db.collection("posts").doc(id).delete()}).then(function(){POSTS=POSTS.filter(function(p){return p.id!==id});render()}).catch(function(){toast("ลบไม่สำเร็จ")})}
-window.feed=function(){return hd("โพสต์")+(!FB.apiKey?'<div class="card muted">ยังไม่ได้เชื่อมเซิร์ฟเวอร์</div>':POSTS.length?POSTS.map(function(p){return pcard(p,p.code===S.code)}).join(""):'<div class="card muted">ยังไม่มีโพสต์ กดปุ่ม + เพื่อโพสต์ผลงานแรก หรือเพิ่มเพื่อนเพื่อดูผลงานของเพื่อน</div>')};
+window.feed=function(){return hd("โพสต์")+(FB.apiKey?'<button style="width:100%;margin-bottom:12px" onclick="go(\'newpost\')">＋ โพสต์ผลงาน</button>':"")+(!FB.apiKey?'<div class="card muted">ยังไม่ได้เชื่อมเซิร์ฟเวอร์</div>':POSTS.length?POSTS.map(function(p){return pcard(p,p.code===S.code)}).join(""):'<div class="card muted">ยังไม่มีโพสต์ กดปุ่ม + เพื่อโพสต์ผลงานแรก หรือเพิ่มเพื่อนเพื่อดูผลงานของเพื่อน</div>')};
 window.newpost=function(){return hd("โพสต์ผลงาน")+'<div class="card">'+(NP?'<img class="pv" alt="" src="'+NP+'">':'')+'<button class="ghost" style="width:100%;margin-bottom:10px" onclick="document.getElementById(\'npf\').click()">'+(NP?'เปลี่ยนรูป':'เลือกรูปผลงาน')+'</button><input id="npf" type="file" accept="image/*" hidden onchange="pickNp(this)"><input id="npt" maxlength="300" value="'+esc(NT)+'" placeholder="เขียนคำบรรยาย (ไม่บังคับ)" style="margin-bottom:10px"><div class="err">'+esc(pm)+'</div><button style="width:100%" onclick="doPost()">โพสต์ให้เพื่อนดู</button></div>'};
 function pickNp(inp){var f=inp.files[0];if(!f)return;NT=(document.getElementById("npt")||{}).value||"";var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);NP=c.toDataURL("image/jpeg",.72);pm="";render()};im.onerror=function(){pm="เปิดรูปนี้ไม่ได้";render()};im.src=fr.result};fr.readAsDataURL(f)}
 function doPost(){NT=document.getElementById("npt").value;if(!NP){pm="เลือกรูปก่อน";render();return}if(!S.code){pm="กำลังสร้าง ID ลองใหม่ในไม่กี่วินาที";syncMe();render();return}
@@ -200,11 +223,38 @@ window.prof=function(){var p=getP(vid);if(!p)return hd("โปรไฟล์");
   +'<div class="sec"><h2>ผลงาน</h2></div>'+(ps.length?ps.map(function(x){return pcard(x,me)}).join(""):'<div class="card muted">ยังไม่มีโพสต์</div>')};
 function badgeList(){var d=doneN(),m=total(),k=streak(),f=S.friends.length,p=POSTS.filter(function(x){return x.code===S.code}).length;
   return [["🌱","เริ่มต้น","ส่งงานแรก",d>=1],["📘","ขยัน","ส่งงาน 5 งาน",d>=5],["🏅","ตัวจริง","ส่งงาน 15 งาน",d>=15],["🔥","ต่อเนื่อง","ทำติดกัน 3 วัน",k>=3],["⚡","ไฟแรง","ทำติดกัน 7 วัน",k>=7],["⏱️","นักอ่าน","อ่านครบ 5 ชม.",m>=300],["🤝","เพื่อนใหม่","มีเพื่อน 1 คน",f>=1],["📸","นักโพสต์","โพสต์ผลงานแรก",p>=1],["👑","ท็อป","ได้ 100 คะแนน",sc(meP())>=100]]}
-function badgesHtml(){var l=badgeList(),n=l.filter(function(b){return b[3]}).length;return '<div class="sec"><h2>เหรียญรางวัล</h2><span class="muted">'+n+'/'+l.length+'</span></div><div class="bdg">'+l.map(function(b){return '<div class="b'+(b[3]?' on':'')+'"><i>'+b[0]+'</i><b>'+b[1]+'</b><span>'+b[2]+'</span></div>'}).join("")+'</div>'}
+
+/* ---------- ปฏิทิน ---------- */
+var CMN=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"],CDW=["อา","จ","อ","พ","พฤ","ศ","ส"];
+var cY=new Date().getFullYear(),cMo=new Date().getMonth(),cSel=null;
+function calNav(d){cMo+=d;if(cMo<0){cMo=11;cY--}if(cMo>11){cMo=0;cY++}cSel=null;render()}
+function calPick(k){cSel=cSel===k?null:k;render()}
+function calToday(){var n=new Date();cY=n.getFullYear();cMo=n.getMonth();cSel=ymd(n);render()}
+function calHtml(){
+  var first=new Date(cY,cMo,1).getDay(),dim=new Date(cY,cMo+1,0).getDate(),today=ymd(new Date()),by={};
+  S.tasks.forEach(function(t){if(t.due)(by[t.due]=by[t.due]||[]).push(t)});
+  var h='<div class="sec"><h2>ปฏิทินกำหนดส่ง</h2></div><div class="cal"><div class="ch"><b>'+CMN[cMo]+' '+(cY+543)+'</b><div class="cn"><button class="td" onclick="calToday()">วันนี้</button><button aria-label="เดือนก่อน" onclick="calNav(-1)">‹</button><button aria-label="เดือนถัดไป" onclick="calNav(1)">›</button></div></div><div class="cg">';
+  h+=CDW.map(function(d){return '<div class="dw">'+d+'</div>'}).join("");
+  for(var i=0;i<first;i++)h+='<span></span>';
+  for(var d=1;d<=dim;d++){var k=cY+"-"+String(cMo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),l=by[k]||[],dot="";
+    if(l.length){var pend=l.some(function(t){return !t.d});dot=pend?(k<today?"l":"p"):"k"}
+    h+='<button class="cdy'+(k===today?' to':'')+(k===cSel?' sel':'')+'" aria-label="'+d+' '+CMN[cMo]+'" onclick="calPick(\''+k+'\')">'+d+'<span class="dd '+dot+'"></span></button>'}
+  h+='</div><div class="lg"><span><i style="background:var(--pur)"></i>ค้างส่ง</span><span><i style="background:#e04a4a"></i>เลยกำหนด</span><span><i style="background:var(--lime);box-shadow:0 0 0 1px var(--pur)"></i>ส่งแล้ว</span></div>';
+  if(cSel){var ls=by[cSel]||[];h+='<div class="cday"><h2>กำหนดส่ง '+fmtD(cSel)+'</h2>'+(ls.length?ls.map(taskItem).join(""):'<div class="muted" style="padding:6px 2px 4px">ไม่มีงานที่กำหนดส่งวันนี้</div>')+'</div>'}
+  return h+'</div>'}
+function badgesHtml(){var l=badgeList(),n=l.filter(function(b){return b[3]}).length;return calHtml()+'<div class="sec"><h2>เหรียญรางวัล</h2><span class="muted">'+n+'/'+l.length+'</span></div><div class="bdg">'+l.map(function(b){return '<div class="b'+(b[3]?' on':'')+'"><i>'+b[0]+'</i><b>'+b[1]+'</b><span>'+b[2]+'</span></div>'}).join("")+'</div>'}
 var nav=document.createElement("nav");nav.id="nav";document.body.appendChild(nav);
 function nv(v,id){view="home";hist=[];go(v,id)}
-function navDraw(){var a=view==="home"?"h":view==="feed"?"f":view==="newpost"?"n":view==="prof"&&vid==="me"?"p":view==="set"?"s":"";
-  nav.innerHTML=[["h","🏠","หน้าแรก","nv('home')"],["f","▦","โพสต์","nv('feed')"],["n","+","","nv('newpost')"],["p","👤","โปรไฟล์","nv('prof','me')"],["s","⚙︎","ตั้งค่า","nv('set')"]].map(function(b){return '<button class="'+(a===b[0]?'on ':'')+(b[0]==="n"?'plus':'')+'" aria-label="'+(b[2]||"โพสต์ผลงาน")+'" onclick="'+b[3]+'"><i>'+b[1]+'</i>'+b[2]+'</button>'}).join("")}
+var NI={
+h:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6 3 10v10.4c0 .6.4 1 1 1h5.2v-6.4h5.6v6.4H20c.6 0 1-.4 1-1V10z"/></svg>',
+f:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M10 8.5v7l5.5-3.5z"/></svg>',
+t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l-5.2 6.4V17l-3.6 2.4v-9z"/></svg>',
+s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+function navAv(){return '<span class="nav-av">'+(S.av&&S.av.t==="i"&&/^data:image\//.test(S.av.v)?'<img alt="" src="'+S.av.v+'">':esc((S.av&&S.av.v)||"🙂"))+'</span>'}
+function navDraw(){var a=view==="home"?"h":view==="feed"||view==="newpost"?"f":view==="tasks"?"t":view==="set"?"s":view==="prof"&&vid==="me"?"p":"",
+  pn=S.tasks.filter(function(t){return !t.d}).length;
+  nav.innerHTML=[["h",NI.h,"หน้าแรก","nv('home')"],["f",NI.f,"โพสต์","nv('feed')"],["t",NI.t,"งานค้างส่ง","tab='p';nv('tasks')"],["s",NI.s,"ตั้งค่า","nv('set')"],["p",navAv(),"โปรไฟล์","nv('prof','me')"]].map(function(b){
+    return '<button class="'+(a===b[0]?'on':'')+'" aria-label="'+b[2]+'" onclick="'+b[3]+'"><span class="pl">'+b[1]+'</span>'+(b[0]==="t"&&pn?'<span class="nb">'+(pn>99?"99+":pn)+'</span>':'')+'</button>'}).join("")}
 var _go2=window.go;window.go=function(v,id){_go2(v,id);if(v==="feed"||v==="prof")refreshPosts()};
 setTimeout(refreshPosts,2500);setInterval(function(){if(!document.hidden)refreshPosts()},60000);
 
