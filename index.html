@@ -123,7 +123,7 @@ function home(){
   h+='<div class="sec"><h2>ภาพรวมการเรียน</h2></div><div class="chips">'+[["all","ทั้งหมด"],["day","รายวัน"],["week","รายสัปดาห์"],["month","รายเดือน"]].map(function(x){return '<button class="'+(F===x[0]?'on':'')+'" onclick="F=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
   h+='<div class="hero" onclick="go(\'prog\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:20px">ความคืบหน้าการเรียนรวม<span class="lm">▲</span></div><div class="big">'+pc+'%</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>';
   h+='<div class="pair"><div class="mini a" onclick="tab=\'d\';go(\'tasks\')" style="cursor:pointer"><div class="hh">งานที่ส่งแล้ว<span class="lm">▲</span></div><div class="n">'+dn+'</div></div><div class="mini b" onclick="tab=\'p\';go(\'tasks\')" style="cursor:pointer"><div class="hh">การบ้านค้างส่ง<span class="lm bk">▼</span></div><div class="n">'+(fl.length-dn)+'</div></div></div>';
-  h+=badgesHtml();
+  h+=(window.badgesHtml?badgesHtml():'');
   return h}
 function tasks(){
   var all=S.tasks.filter(inRange),pend=all.filter(function(t){return !t.d}).sort(function(a,b){return (a.at||a.id)-(b.at||b.id)}),sub=all.filter(function(t){return t.d}).sort(function(a,b){return (b.ds||0)-(a.ds||0)});
