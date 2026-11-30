@@ -36,20 +36,20 @@ button.danger{background:transparent;color:#d64545;border:1px solid #d64545}
 .lm.bk{background:var(--ink);color:#fff}
 input,select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
 .row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1;min-width:0}
-.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:28px 0 12px}
 .chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .chips button{min-height:38px;border-radius:19px;background:var(--chip);color:var(--text);font-weight:400;padding:0 20px;flex:none}
 .chips button.on{background:var(--lime);color:#000;font-weight:600}
-.hero{position:relative;overflow:hidden;background:var(--pur);color:#fff;border-radius:28px;padding:22px;min-height:190px;margin:14px 0 2px}
+.hero{position:relative;overflow:hidden;background:var(--pur);color:#fff;border-radius:28px;padding:22px;min-height:190px;margin:16px 0 12px}
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;border:26px solid rgba(255,255,255,.14);filter:blur(3px)}
 .hero::before{width:230px;height:230px;right:-60px;bottom:-80px}.hero::after{width:140px;height:140px;right:50px;bottom:-60px}
 .hero>*{position:relative;z-index:1}
 .hero .big{font-size:52px;font-weight:700;margin-top:18px;line-height:1}
 .bar{height:10px;background:rgba(255,255,255,.28);border-radius:6px;overflow:hidden;margin-top:12px;max-width:62%}.bar i{display:block;height:100%;background:var(--lime);transition:width .3s}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.mini{border-radius:28px;padding:18px;min-height:150px;position:relative;overflow:hidden}
-.mini.a{background:color-mix(in srgb,var(--pur) 35%,var(--mix));border-radius:8px 8px 8px 28px;color:var(--text)}
-.mini.b{background:color-mix(in srgb,var(--pur) 14%,var(--mix));border-radius:8px 8px 28px 8px;color:var(--text)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{border-radius:24px;padding:20px;min-height:150px;position:relative;overflow:hidden}
+.mini.a{background:color-mix(in srgb,var(--pur) 35%,var(--mix));border-radius:24px;color:var(--text)}
+.mini.b{background:color-mix(in srgb,var(--pur) 14%,var(--mix));border-radius:24px;color:var(--text)}
 .mini .hh{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:18px}
 .mini .n{font-size:40px;font-weight:700;margin-top:14px}
 .stats{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
@@ -118,13 +118,12 @@ function hd(t){return '<div class="top"><button class="ib" aria-label="กลั
 function home(){
   var fl=S.tasks.filter(inRange),dn=fl.filter(function(t){return t.d}).length,pc=fl.length?Math.round(dn/fl.length*100):0,hr=new Date().getHours(),g=hr<12?"เช้า":hr<17?"บ่าย":hr<20?"เย็น":"ค่ำ";
   var due=S.tasks.filter(function(t){return !t.d&&t.due&&t.due<=ymd(new Date())}).length;
-  var h='<div class="hd"><div><h1>สวัสดีตอน'+g+'</h1><div>'+esc(S.name)+'</div></div><div class="ic"><button class="ib" aria-label="แจ้งเตือน" onclick="go(\'bell\')">'+IBELL+(due?'<span class="dot">'+due+'</span>':'')+'</button><button class="ib" aria-label="เพื่อนและตี้" onclick="go(\'friends\')">'+IADD+'</button><button class="ib" aria-label="โปรไฟล์" onclick="go(\'prof\',\'me\')">'+av(S,0)+'</button></div></div>';
+  var h='<div class="hd"><div><h1>สวัสดีตอน'+g+'</h1><div>'+esc(S.name)+'</div></div><div class="ic"><button class="ib" aria-label="แจ้งเตือน" onclick="go(\'bell\')">'+IBELL+(due?'<span class="dot">'+due+'</span>':'')+'</button><button class="ib" aria-label="เพื่อน" onclick="go(\'friends\')">'+IADD+'</button><button class="ib" aria-label="โปรไฟล์" onclick="go(\'prof\',\'me\')">'+av(S,0)+'</button></div></div>';
   h+='<button class="pill" onclick="go(\'add\');setTimeout(function(){var i=document.getElementById(\'tt\');if(i)i.focus()},50)"><span style="font-size:24px">＋</span> เพิ่มการบ้าน / งานค้าง</button>';
-  h+='<div class="sec"><h2>ภาพรวมการเรียน</h2><button class="ib" aria-label="ตั้งค่า" onclick="go(\'set\')" style="font-size:26px">⚙︎</button></div><div class="chips">'+[["all","ทั้งหมด"],["day","รายวัน"],["week","รายสัปดาห์"],["month","รายเดือน"]].map(function(x){return '<button class="'+(F===x[0]?'on':'')+'" onclick="F=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
+  h+='<div class="sec"><h2>ภาพรวมการเรียน</h2></div><div class="chips">'+[["all","ทั้งหมด"],["day","รายวัน"],["week","รายสัปดาห์"],["month","รายเดือน"]].map(function(x){return '<button class="'+(F===x[0]?'on':'')+'" onclick="F=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
   h+='<div class="hero" onclick="go(\'prog\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:20px">ความคืบหน้าการเรียนรวม<span class="lm">▲</span></div><div class="big">'+pc+'%</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>';
   h+='<div class="pair"><div class="mini a" onclick="tab=\'d\';go(\'tasks\')" style="cursor:pointer"><div class="hh">งานที่ส่งแล้ว<span class="lm">▲</span></div><div class="n">'+dn+'</div></div><div class="mini b" onclick="tab=\'p\';go(\'tasks\')" style="cursor:pointer"><div class="hh">การบ้านค้างส่ง<span class="lm bk">▼</span></div><div class="n">'+(fl.length-dn)+'</div></div></div>';
-  h+='<div class="sec"><h2>ส่วนสถิติการเรียน</h2></div><div class="stats"><button class="st" onclick="go(\'add\')"><span>เวลาอ่านหนังสือสะสม</span><b>'+fmtM(total())+'</b></button><button class="st" onclick="go(\'add\')"><span>ความสม่ำเสมอ</span><b>'+streak()+' วัน</b></button><button class="st" onclick="ft=\'r\';go(\'friends\')"><span>คะแนนสะสม</span><b>'+sc(meP())+'</b></button></div>';
-  h+='<button class="pill bt" onclick="tab=\'p\';go(\'tasks\')"><span style="font-size:15px">ส่งงาน</span><span class="lm">›</span></button>';
+  h+=badgesHtml();
   return h}
 function tasks(){
   var all=S.tasks.filter(inRange),pend=all.filter(function(t){return !t.d}).sort(function(a,b){return (a.at||a.id)-(b.at||b.id)}),sub=all.filter(function(t){return t.d}).sort(function(a,b){return (b.ds||0)-(a.ds||0)});
@@ -144,7 +143,7 @@ function edit(){var t=S.tasks.filter(function(x){return x.id===vid})[0];if(!t)re
 function bell(){var t=ymd(new Date()),l=S.tasks.filter(function(x){return !x.d&&x.due&&x.due<=t});
   return hd("แจ้งเตือน")+(l.length?l.map(taskItem).join(""):'<div class="card muted">ไม่มีงานที่ถึงกำหนดหรือค้างส่ง เยี่ยมมาก</div>')}
 function friends(){
-  var h=hd("เพื่อนและตี้")+'<div class="seg">'+[["f","เพื่อน"],["p","ตี้"],["r","อันดับ"]].map(function(x){return '<button class="'+(ft===x[0]?'on':'')+'" onclick="ft=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
+  var h=hd("เพื่อน")+'<div class="seg">'+[["f","เพื่อน"],["r","อันดับ"]].map(function(x){return '<button class="'+(ft===x[0]?'on':'')+'" onclick="ft=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
   if(ft==="f"){
     h+='<div class="card"><div class="row"><input id="fn" placeholder="ชื่อเพื่อน"><button style="flex:none" onclick="addFriend()">เพิ่มเพื่อน</button></div><div class="muted">ตอนนี้เพื่อนถูกเก็บในเครื่องนี้ และมีคะแนนตัวอย่าง ต้องมีระบบเซิร์ฟเวอร์ถึงจะเชื่อมกับเครื่องเพื่อนจริงได้</div></div>';
     h+=S.friends.length?S.friends.map(function(f){return '<button class="who" onclick="go(\'prof\',\''+f.id+'\')">'+av(f,0)+'<div class="t">'+esc(f.name)+'<div class="muted">'+fmtM(f.min)+'</div></div><span class="pts">'+sc(f)+' แต้ม</span></button>'}).join(""):'<div class="card muted">ยังไม่มีเพื่อน เพิ่มชื่อเพื่อนด้านบนได้เลย</div>'}
@@ -169,7 +168,7 @@ function settings(){
   else h+='<div class="muted" style="margin-bottom:10px">เปิดใช้รหัสผ่านอยู่</div><div class="row"><button class="ghost" onclick="editPw=true;msg=\'\';render()">เปลี่ยนรหัส</button><button class="danger" onclick="rmPw()">ลบรหัส</button></div>';
   h+='</div><div class="sec"><h2>อัปเดตแอป</h2></div><div class="card"><div class="muted" id="ver" style="margin-bottom:10px">เวอร์ชัน '+APP_VERSION+'</div><button class="ghost" style="width:100%" onclick="checkUpdate()">ตรวจสอบอัปเดต</button><div class="muted" id="updmsg" style="margin-top:8px"></div></div>';
   return h+'<p class="muted">ข้อมูลเก็บในเครื่องนี้เท่านั้น รหัสผ่านใช้ล็อกหน้าแอป ไม่ใช่การเข้ารหัสข้อมูล</p>'}
-function render(){var V={home:home,tasks:tasks,bell:bell,friends:friends,prof:prof,set:settings,edit:edit,add:add,submit:submitV,prog:progV};document.getElementById("app").innerHTML=V[view]()}
+function render(){var V={home:home,tasks:tasks,bell:bell,friends:friends,prof:prof,set:settings,edit:edit,add:add,submit:submitV,prog:progV,feed:function(){return window.feed()},newpost:function(){return window.newpost()}};document.getElementById("app").innerHTML=V[view]()}
 function go(v,id){if(v==="home")hist=[];else hist.push([view,vid]);view=v;vid=id;editPw=false;msg="";render();window.scrollTo(0,0)}
 function back(){var h=hist.pop()||["home",null];view=h[0];vid=h[1];editPw=false;render();window.scrollTo(0,0)}
 function addTask(){var i=document.getElementById("tt"),t=i.value.trim();if(!t){i.focus();return}
@@ -224,7 +223,7 @@ function showLock(){var L=document.getElementById("lock");L.hidden=false;
 function unlock(){var v=document.getElementById("lp").value;if(hash(v)===S.pw){document.getElementById("lock").hidden=true;document.getElementById("lock").innerHTML=""}else{document.getElementById("le").textContent="รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง";document.getElementById("lp").value=""}}
 
 /* ===== ระบบอัปเดตอัตโนมัติ (PWA) ===== */
-var APP_VERSION="1.0.0",swReg=null,reloading=false;
+var APP_VERSION="1.1.0",swReg=null,reloading=false;
 function showUpd(){document.getElementById("upd").hidden=false}
 function setUpdMsg(t){var m=document.getElementById("updmsg");if(m)m.textContent=t}
 function applyUpdate(){if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}else{location.reload()}}

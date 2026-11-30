@@ -26,6 +26,15 @@ html:root[data-mode=space]{--pur:#8b7cff;--bg:#0a0a1f;--card:#171738;--text:#ece
 html:root[data-mode=nature]{--pur:#2f8f4e;--bg:#f2f9ee;--card:#e1f1d9;--text:#14301c;--muted:#53705a;--line:#c5e2b8;--ink:#1f5d34;--mix:#f2f9ee;--chip:#d3ebc7;--bgimg:linear-gradient(#dff3d0,#f4fbe9 50%,#cfe8b8)}
 html:root[data-mode=sunset]{--pur:#e2563b;--bg:#fff4ea;--card:#ffe3cf;--text:#3a1a10;--muted:#8f5b46;--line:#f6c9aa;--ink:#8a2f1d;--mix:#fff4ea;--chip:#fcd5b8;--lime:#ffd166;--bgimg:linear-gradient(#ffd8a8,#ffb199 55%,#e7a6c9)}
 html:root[data-mode=neon]{--pur:#7a3cff;--bg:#0b0b14;--card:#15152a;--text:#f0fbff;--muted:#8fa3c0;--line:#26264a;--ink:#23234a;--mix:#10101e;--chip:#1e1e3a;--lime:#ff2bd6;--bgimg:radial-gradient(circle at 80% 10%,#ff2bd633,transparent 40%),radial-gradient(circle at 10% 80%,#00e5ff2e,transparent 45%),linear-gradient(#07070f,#101024)}
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg .b{background:var(--card);border-radius:20px;padding:14px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.45;filter:grayscale(1)}
+.bdg .b.on{opacity:1;filter:none;background:color-mix(in srgb,var(--pur) 14%,var(--mix));box-shadow:inset 0 0 0 2px var(--lime)}
+.bdg i{font-style:normal;font-size:30px}.bdg b{font-size:15px}.bdg span{font-size:12px;color:var(--muted)}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);display:flex;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+#nav button{background:transparent;color:var(--muted);min-height:50px;flex:1;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:400;border-radius:0}
+#nav button i{font-style:normal;font-size:22px;line-height:1}#nav button.on{color:var(--text);font-weight:700}
+#nav button.plus i{width:46px;height:46px;border-radius:50%;background:var(--lime);color:#000;display:flex;align-items:center;justify-content:center;font-size:28px}
+#app{padding-bottom:100px!important}.post img{width:100%;border-radius:14px;margin:8px 0}
 `;
 var stl=document.createElement("style");stl.textContent=css;document.head.appendChild(stl);
 var bl=document.createElement("div");bl.id="bgl";document.body.insertBefore(bl,document.body.firstChild);
@@ -79,9 +88,9 @@ function fmtCode(c){return c.slice(0,4)+"-"+c.slice(4)}
 function normCode(s){return String(s).toUpperCase().replace(/[^A-Z0-9]/g,"")}
 function cleanUser(x){var a=x.av||{},av={t:"e",v:"🙂"};
   if(a.t==="i"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.v))av=a;else if(a.t==="e"&&typeof a.v==="string")av={t:"e",v:esc(a.v.slice(0,8))};
-  return{name:String(x.name||"เพื่อน").slice(0,30),av:av,min:Math.max(0,+x.min||0),done:Math.max(0,+x.done||0)}}
+  return{name:String(x.name||"เพื่อน").slice(0,30),av:av,min:Math.max(0,+x.min||0),done:Math.max(0,+x.done||0),pend:Math.max(0,+x.pend||0)}}
 function syncMe(){if(!FB.apiKey||busy)return;busy=1;
-  fbInit().then(function(db){var m=meP(),data={owner:firebase.auth().currentUser.uid,name:m.name,av:m.av,min:m.min,done:m.done,ts:Date.now()};
+  fbInit().then(function(db){var m=meP(),data={owner:firebase.auth().currentUser.uid,name:m.name,av:m.av,min:m.min,done:m.done,pend:S.tasks.filter(function(t){return !t.d}).length,ts:Date.now()};
     var put=function(){return db.collection("users").doc(S.code).set(data)};
     if(S.code)return put();
     var tryN=function(n){var c=genCode();return db.collection("users").doc(c).get().then(function(d){if(d.exists&&n<5)return tryN(n+1);S.code=c;_save();return put()})};
@@ -140,12 +149,12 @@ function shareId(){if(!S.code)return;var t="เพิ่มเพื่อนใ
 /* ---------- ต่อเข้ากับหน้าเดิม ---------- */
 var _fr=window.friends;
 window.friends=function(){if(ft!=="f")return _fr();
-  var h=hd("เพื่อนและตี้")+'<div class="seg">'+[["f","เพื่อน"],["p","ตี้"],["r","อันดับ"]].map(function(x){return '<button class="'+(ft===x[0]?'on':'')+'" onclick="ft=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
+  var h=hd("เพื่อน")+'<div class="seg">'+[["f","เพื่อน"],["r","อันดับ"]].map(function(x){return '<button class="'+(ft===x[0]?'on':'')+'" onclick="ft=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
   if(!FB.apiKey)return h+'<div class="card muted">ระบบเพื่อนยังไม่ได้เชื่อมเซิร์ฟเวอร์ ต้องใส่ค่า Firebase ที่บรรทัดบนสุดของไฟล์ extras.js ก่อน</div>';
   h+=reqCards();
   h+='<div class="card" style="text-align:center"><div class="muted">ID ของฉัน</div><div style="font-size:30px;font-weight:700;letter-spacing:2px;color:var(--pur);margin:4px 0 10px">'+(S.code?fmtCode(S.code):"กำลังสร้าง...")+'</div><div class="row" style="margin:0"><button class="ghost" onclick="copyId()">คัดลอก ID</button><button onclick="shareId()">ส่งให้เพื่อน</button></div></div>';
   h+='<div class="card"><div class="row"><input id="fid" placeholder="ใส่ ID เพื่อน เช่น AB12-CD34" autocapitalize="characters" onkeydown="if(event.key===\'Enter\')addById()"><button style="flex:none" onclick="addById()">เพิ่ม</button></div><div class="muted">'+esc(fmsg)+'</div></div>';
-  return h+(S.friends.length?S.friends.map(function(f){return '<button class="who" onclick="go(\'prof\',\''+f.id+'\')">'+av(f,0)+'<div class="t">'+esc(f.name)+'<div class="muted">'+fmtM(f.min)+'</div></div><span class="pts">'+sc(f)+' แต้ม</span></button>'}).join(""):'<div class="card muted">ยังไม่มีเพื่อน ขอ ID จากเพื่อนแล้วกดเพิ่ม เพื่อนจะได้รับคำขอและกดยอมรับ</div>')};
+  return h+(S.friends.length?S.friends.map(function(f){return '<button class="who" onclick="go(\'prof\',\''+f.id+'\')">'+av(f,0)+'<div class="t">'+esc(f.name)+'<div class="muted">'+'ส่ง '+f.done+' · ค้าง '+(f.pend||0)+'</div></div><span class="pts">'+sc(f)+' แต้ม</span></button>'}).join(""):'<div class="card muted">ยังไม่มีเพื่อน ขอ ID จากเพื่อนแล้วกดเพิ่ม เพื่อนจะได้รับคำขอและกดยอมรับ</div>')};
 
 function xSet(){var n=S.nf,ok=nfGranted()&&n.on;
   var h='<div class="sec"><h2>โหมดธีม</h2></div><div class="card"><div class="mg">'+MODES.map(function(m){return '<button class="'+(S.mode===m[0]?'on':'')+'" onclick="setMode(\''+m[0]+'\')">'+m[1]+'</button>'}).join("")+'</div><div class="muted" style="margin-top:8px">เมื่อเลือกโหมด สีหลักและธีมสว่าง/มืดด้านล่างจะใช้ตามโหมดนั้น</div></div>';
@@ -168,7 +177,36 @@ function fixGreeting(){var app=document.getElementById("app"),nm=myName();if(!ap
     e.textContent=nm;e.classList.add("hname");
     [e.previousElementSibling,e.nextElementSibling].forEach(function(x){if(x&&x.textContent.trim()===nm)x.style.display="none"});
     break}}
-var _rn=window.render;window.render=function(){var r=_rn.apply(this,arguments);try{fixGreeting();syncBar()}catch(e){}return r};
+var _rn=window.render;window.render=function(){var r=_rn.apply(this,arguments);try{fixGreeting();syncBar();navDraw()}catch(e){}return r};
+
+/* ---------- ตี้ถูกเอาออก / โพสต์ / แถบล่าง / เหรียญ ---------- */
+S.parties=[];var POSTS=[],pbusy=0,NP=null,NT="",pm="";
+function cleanPost(id,x){var a=x.av||{};return{id:id,code:String(x.code||""),name:String(x.name||"เพื่อน").slice(0,30),av:{t:"e",v:esc(String(a.t==="e"&&a.v?a.v:"🙂").slice(0,8))},text:String(x.text||"").slice(0,300),img:/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.img||"")?x.img:"",ts:+x.ts||0}}
+function refreshPosts(){if(!FB.apiKey||pbusy)return;var ids=[S.code].concat(S.friends.filter(function(f){return f.real}).map(function(f){return f.id})).filter(Boolean);if(!ids.length)return;pbusy=1;
+  fbInit().then(function(db){var ch=[];for(var i=0;i<ids.length;i+=10)ch.push(ids.slice(i,i+10));return Promise.all(ch.map(function(c){return db.collection("posts").where("code","in",c).get()}))})
+  .then(function(rs){var l=[];rs.forEach(function(r){r.docs.forEach(function(d){var p=cleanPost(d.id,d.data());if(p.img)l.push(p)})});l.sort(function(a,b){return b.ts-a.ts});POSTS=l.slice(0,60);pbusy=0;if(/feed|prof/.test(view)&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||""))render()}).catch(function(){pbusy=0})}
+function pcard(p,mine){return '<div class="card post"><div style="display:flex;align-items:center;gap:10px">'+av({av:p.av},0)+'<div class="t"><b>'+esc(p.name)+'</b><div class="muted">'+fmtT(p.ts)+'</div></div>'+(mine?'<button class="x" onclick="delPost(\''+p.id+'\')">🗑</button>':'')+'</div><img alt="" src="'+p.img+'">'+(p.text?'<div>'+esc(p.text)+'</div>':'')+'</div>'}
+function delPost(id){if(!confirm("ลบโพสต์นี้ใช่ไหม"))return;fbInit().then(function(db){return db.collection("posts").doc(id).delete()}).then(function(){POSTS=POSTS.filter(function(p){return p.id!==id});render()}).catch(function(){toast("ลบไม่สำเร็จ")})}
+window.feed=function(){return hd("โพสต์")+(!FB.apiKey?'<div class="card muted">ยังไม่ได้เชื่อมเซิร์ฟเวอร์</div>':POSTS.length?POSTS.map(function(p){return pcard(p,p.code===S.code)}).join(""):'<div class="card muted">ยังไม่มีโพสต์ กดปุ่ม + เพื่อโพสต์ผลงานแรก หรือเพิ่มเพื่อนเพื่อดูผลงานของเพื่อน</div>')};
+window.newpost=function(){return hd("โพสต์ผลงาน")+'<div class="card">'+(NP?'<img class="pv" alt="" src="'+NP+'">':'')+'<button class="ghost" style="width:100%;margin-bottom:10px" onclick="document.getElementById(\'npf\').click()">'+(NP?'เปลี่ยนรูป':'เลือกรูปผลงาน')+'</button><input id="npf" type="file" accept="image/*" hidden onchange="pickNp(this)"><input id="npt" maxlength="300" value="'+esc(NT)+'" placeholder="เขียนคำบรรยาย (ไม่บังคับ)" style="margin-bottom:10px"><div class="err">'+esc(pm)+'</div><button style="width:100%" onclick="doPost()">โพสต์ให้เพื่อนดู</button></div>'};
+function pickNp(inp){var f=inp.files[0];if(!f)return;NT=(document.getElementById("npt")||{}).value||"";var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext("2d").drawImage(im,0,0,c.width,c.height);NP=c.toDataURL("image/jpeg",.72);pm="";render()};im.onerror=function(){pm="เปิดรูปนี้ไม่ได้";render()};im.src=fr.result};fr.readAsDataURL(f)}
+function doPost(){NT=document.getElementById("npt").value;if(!NP){pm="เลือกรูปก่อน";render();return}if(!S.code){pm="กำลังสร้าง ID ลองใหม่ในไม่กี่วินาที";syncMe();render();return}
+  pm="กำลังโพสต์...";render();var m=meP();
+  fbInit().then(function(db){return db.collection("posts").add({owner:firebase.auth().currentUser.uid,code:S.code,name:m.name,av:m.av.t==="e"?m.av:{t:"e",v:"🙂"},text:NT.trim().slice(0,300),img:NP,ts:Date.now()})})
+  .then(function(){NP=null;NT="";pm="";pbusy=0;toast("โพสต์แล้ว");nv("feed");refreshPosts()}).catch(function(){pm="โพสต์ไม่สำเร็จ ตรวจอินเทอร์เน็ตหรือกฎ Firestore";render()})}
+window.prof=function(){var p=getP(vid);if(!p)return hd("โปรไฟล์");var me=p.id==="me",ps=POSTS.filter(function(x){return x.code===(me?S.code:p.id)}),pend=me?S.tasks.filter(function(t){return !t.d}).length:(p.pend||0);
+  return hd(me?"โปรไฟล์":esc(p.name))+'<div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">'+av(p,1)+'<div class="stat3" style="flex:1;margin:0"><div><b>'+ps.length+'</b>โพสต์</div><div><b>'+p.done+'</b>ส่งแล้ว</div><div><b>'+pend+'</b>ค้างส่ง</div></div></div><h2 style="margin-bottom:12px">'+esc(p.name)+'</h2>'
+  +(me?'<div class="row"><button class="ghost" onclick="nv(\'set\')">แก้ไขโปรไฟล์</button><button class="ghost" onclick="go(\'friends\')">เพื่อน ('+S.friends.length+')</button></div>':'<button class="danger" style="width:100%" onclick="delFriend(\''+p.id+'\')">ลบเพื่อนคนนี้</button>')
+  +'<div class="sec"><h2>ผลงาน</h2></div>'+(ps.length?ps.map(function(x){return pcard(x,me)}).join(""):'<div class="card muted">ยังไม่มีโพสต์</div>')};
+function badgeList(){var d=doneN(),m=total(),k=streak(),f=S.friends.length,p=POSTS.filter(function(x){return x.code===S.code}).length;
+  return [["🌱","เริ่มต้น","ส่งงานแรก",d>=1],["📘","ขยัน","ส่งงาน 5 งาน",d>=5],["🏅","ตัวจริง","ส่งงาน 15 งาน",d>=15],["🔥","ต่อเนื่อง","ทำติดกัน 3 วัน",k>=3],["⚡","ไฟแรง","ทำติดกัน 7 วัน",k>=7],["⏱️","นักอ่าน","อ่านครบ 5 ชม.",m>=300],["🤝","เพื่อนใหม่","มีเพื่อน 1 คน",f>=1],["📸","นักโพสต์","โพสต์ผลงานแรก",p>=1],["👑","ท็อป","ได้ 100 คะแนน",sc(meP())>=100]]}
+function badgesHtml(){var l=badgeList(),n=l.filter(function(b){return b[3]}).length;return '<div class="sec"><h2>เหรียญรางวัล</h2><span class="muted">'+n+'/'+l.length+'</span></div><div class="bdg">'+l.map(function(b){return '<div class="b'+(b[3]?' on':'')+'"><i>'+b[0]+'</i><b>'+b[1]+'</b><span>'+b[2]+'</span></div>'}).join("")+'</div>'}
+var nav=document.createElement("nav");nav.id="nav";document.body.appendChild(nav);
+function nv(v,id){view="home";hist=[];go(v,id)}
+function navDraw(){var a=view==="home"?"h":view==="feed"?"f":view==="newpost"?"n":view==="prof"&&vid==="me"?"p":view==="set"?"s":"";
+  nav.innerHTML=[["h","🏠","หน้าแรก","nv('home')"],["f","▦","โพสต์","nv('feed')"],["n","+","","nv('newpost')"],["p","👤","โปรไฟล์","nv('prof','me')"],["s","⚙︎","ตั้งค่า","nv('set')"]].map(function(b){return '<button class="'+(a===b[0]?'on ':'')+(b[0]==="n"?'plus':'')+'" aria-label="'+(b[2]||"โพสต์ผลงาน")+'" onclick="'+b[3]+'"><i>'+b[1]+'</i>'+b[2]+'</button>'}).join("")}
+var _go2=window.go;window.go=function(v,id){_go2(v,id);if(v==="feed"||v==="prof")refreshPosts()};
+setTimeout(refreshPosts,2500);setInterval(function(){if(!document.hidden)refreshPosts()},60000);
 
 /* ---------- เริ่มทำงาน ---------- */
 applyTheme();applyBg();render();
