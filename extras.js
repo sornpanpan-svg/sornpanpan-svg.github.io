@@ -248,6 +248,7 @@ function xSet(){var n=S.nf,ok=nfGranted()&&n.on;
   else h+='<button style="width:100%" onclick="nfOn()">เปิดการแจ้งเตือน</button>';
   return h+'</div>'}
 var _set=window.settings;
+var _tk=window.tasks;window.tasks=function(){return _tk()+'<button class="ghost" style="width:100%;margin-top:6px" onclick="go(\'feed\')">👥 ดูโพสต์ผลงานของเพื่อน</button>'};
 function rmAv(){S.av={t:"e",v:"🤓"};save();render()}
 window.settings=function(){var s=_set();
   s=s.replace(/<div class="muted" style="margin:14px 0 8px">เลือกรูปประจำตัว<\/div><div class="grid">[\s\S]*?<\/div>(<button class="ghost" style="width:100%;margin-top:12px")/,"$1");
@@ -336,25 +337,25 @@ function chatMount(){var f=getP(vid);if(!f||f.id==="me")return;
         l.sort(function(a,b){return a.ts-b.ts});
         if(!chatFirst)snap.docChanges().forEach(function(c){if(c.type==="added"&&!c.doc.metadata.hasPendingWrites&&c.doc.data().from!==S.code&&document.hidden)notify(f.name,String(c.doc.data().text||"").slice(0,80),"hwchat")});
         chatFirst=0;chatErr="";chatMsgs=l.slice(-200);chatPaint(0)},
-      function(){chatErr="อ่านข้อความไม่ได้ ตรวจอินเทอร์เน็ตหรือกฎ Firestore (collection messages)";chatPaint(1)})})
+      function(e){var c=e&&e.code||"";chatErr=c==="permission-denied"?"Firebase ยังไม่อนุญาตให้อ่านแชท: ต้องเพิ่มกฎ (Rules) ของ messages ใน Firestore แล้วกด Publish":c==="failed-precondition"?"Firestore ต้องสร้าง Index สำหรับแชท: เปิด Console > Firestore > Indexes หรือกดลิงก์ใน Console ของเบราว์เซอร์ ("+((e.message||"").match(/https:\/\/\S+/)||[""])[0]+")":"อ่านข้อความไม่ได้ ตรวจอินเทอร์เน็ต"+(c?" ("+c+")":"");chatPaint(1)})})
   }).catch(function(){if(chatKey===key){chatErr="เชื่อมต่อแชทไม่ได้ ลองใหม่อีกครั้ง";chatPaint(1)}})}
 function sendMsg(){var i=document.getElementById("cin"),t=(i?i.value:"").trim().slice(0,500);if(!t)return;
   if(!chatPeer||!S.code){toast("กำลังเชื่อมต่อ ลองอีกครั้งในไม่กี่วินาที");return}
   var key=chatKey,peer=chatPeer;i.value="";chatDraft="";
   fbInit().then(function(db){var me=firebase.auth().currentUser.uid;
     return db.collection("messages").add({chat:key,from:S.code,fromUid:me,uids:[me,peer],text:t,ts:Date.now()})
-  }).then(function(){chatPaint(1)}).catch(function(){toast("ส่งไม่สำเร็จ ลองใหม่อีกครั้ง");if(i){i.value=t;chatDraft=t}});
+  }).then(function(){chatPaint(1)}).catch(function(e){toast(e&&e.code==="permission-denied"?"ส่งไม่ได้: ยังไม่ได้ตั้งกฎ Firestore สำหรับ messages":"ส่งไม่สำเร็จ ลองใหม่อีกครั้ง");if(i){i.value=t;chatDraft=t}});
   i.focus()}
 var nav=document.createElement("nav");nav.id="nav";document.body.appendChild(nav);
 function nv(v,id){view="home";hist=[];go(v,id)}
 var NI={
 h:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6 3 10v10.4c0 .6.4 1 1 1h5.2v-6.4h5.6v6.4H20c.6 0 1-.4 1-1V10z"/></svg>',
-f:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M10 8.5v7l5.5-3.5z"/></svg>',
+f:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M12 16.5V8M8.2 11.6 12 7.8l3.8 3.8"/></svg>',
 t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5c0 4.4-3.8 7.5-8.5 7.5-1.1 0-2.1-.2-3-.5L4 20l1.3-3.7C4 15.1 3.5 13.4 3.5 11.5 3.5 7.4 7.3 4 12 4s8.5 3.4 8.5 7.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg>',
 s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
 function navAv(){return '<span class="nav-av">'+(S.av&&S.av.t==="i"&&/^data:image\//.test(S.av.v)?'<img alt="" src="'+S.av.v+'">':esc((S.av&&S.av.v)||"🙂"))+'</span>'}
-function navDraw(){var a=view==="home"?"h":view==="feed"||view==="newpost"?"f":view==="chats"||view==="chat"?"t":view==="set"?"s":view==="prof"&&vid==="me"?"p":"";
-  nav.style.display=view==="chat"?"none":"flex";nav.innerHTML=[["h",NI.h,"หน้าแรก","nv('home')"],["f",NI.f,"โพสต์","nv('feed')"],["t",NI.t,"แชท","nv('chats')"],["s",NI.s,"ตั้งค่า","nv('set')"],["p",navAv(),"โปรไฟล์","nv('prof','me')"]].map(function(b){
+function navDraw(){var a=view==="home"?"h":view==="feed"||view==="newpost"||view==="tasks"||view==="submit"||view==="edit"?"f":view==="chats"||view==="chat"?"t":view==="set"?"s":view==="prof"&&vid==="me"?"p":"";
+  nav.style.display=view==="chat"?"none":"flex";nav.innerHTML=[["h",NI.h,"หน้าแรก","nv('home')"],["f",NI.f,"ส่งงาน","tab='p';nv('tasks')"],["t",NI.t,"แชท","nv('chats')"],["s",NI.s,"ตั้งค่า","nv('set')"],["p",navAv(),"โปรไฟล์","nv('prof','me')"]].map(function(b){
     return '<button class="'+(a===b[0]?'on':'')+'" aria-label="'+b[2]+'" onclick="'+b[3]+'"><span class="pl">'+b[1]+'</span>'+'</button>'}).join("")}
 var _go2=window.go;window.go=function(v,id){_go2(v,id);if(v==="feed"||v==="prof")refreshPosts()};
 setTimeout(refreshPosts,2500);setInterval(function(){if(!document.hidden)refreshPosts()},60000);
