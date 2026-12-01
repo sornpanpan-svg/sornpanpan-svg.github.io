@@ -42,7 +42,7 @@ function ctById(id){for(var i=0;i<CT.length;i++)if(CT[i][0]===id)return CT[i];re
 S.cth=S.cth||{};
 
 var css="";
-CT.forEach(function(t){css+='html:root[data-ct="'+t[0]+'"]{--pur:'+t[2]+';--bg:'+t[3]+';--card:'+t[4]+';--chip:'+t[4]+';--text:'+t[5]+';--muted:'+t[6]+';--line:'+t[7]+';--ink:'+t[8]+';--onink:#fff;--mix:'+t[3]+';--ctbg:'+t[9]+'}\n'});
+CT.forEach(function(t){css+='html:root[data-ct="'+t[0]+'"]{--pur:'+t[2]+' !important;--bg:'+t[3]+';--card:'+t[4]+';--chip:'+t[4]+';--text:'+t[5]+';--muted:'+t[6]+';--line:'+t[7]+';--ink:'+t[8]+';--onink:#fff;--mix:'+t[3]+';--ctbg:'+t[9]+'}\n'});
 css+=`
 #ctl{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;background-color:var(--bg);background-image:var(--ctbg,none)}
 html[data-ct] #ctl{display:block}
@@ -50,11 +50,11 @@ html[data-ct] #bgl,html[data-ct] #fxl{display:none}
 html[data-ct] body.hasbg #app{background:transparent}
 html[data-view=chat]{padding-bottom:0!important}
 html[data-view=chat] #app{padding:0 14px!important;min-height:100vh}
-.chh{position:fixed;top:0;left:0;right:0;z-index:9;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px 4px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.chh{transform:translateY(var(--vt,0px));position:fixed;top:0;left:0;right:0;z-index:9;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px 4px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .chh .av{width:40px;height:40px;font-size:22px}
 .chn{flex:1;min-width:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chh .ib svg{width:24px;height:24px}
-.msgs{display:flex;flex-direction:column;gap:4px;padding:64px 0 calc(var(--cbh,76px) + 8px)}
+.msgs{display:flex;flex-direction:column;gap:4px;padding:64px 0 calc(var(--cbh,76px) + var(--kb,0px) + 8px)}
 .cb2{transform:translateY(calc(-1 * var(--kb,0px)))}
 .pl2 #cin{flex:1;min-width:0;max-height:112px;overflow-y:auto;padding:10px 6px;font-size:17px;line-height:1.35;outline:0;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;color:inherit;border:0;-webkit-user-select:text;user-select:text;cursor:text}
 .pl2 #cin:empty::before{content:attr(data-ph);opacity:.5;pointer-events:none}
@@ -156,7 +156,7 @@ window.chatPaint=function(stick){var box=document.getElementById("msgs");if(!box
   else{var last="";html=chatMsgs.map(function(m){var me=m.from===S.code,k=ymd(new Date(m.ts)),chip="";if(k!==last){last=k;chip='<div class="dch">'+dayLabel(k)+'</div>'}
     return chip+'<div class="bub '+(me?'mine':'oth')+(m.type?' med':'')+'">'+bubBody(m)+'<div class="btm">'+fmtHM(m.ts)+(me?'<span class="rd'+(m.ts<=peerUpto?' on':'')+'"></span>':'')+'</div></div>'}).join("")}
   if(box._sig!==html){box.innerHTML=html;box._sig=html}
-  if(stick)stickUntil=Date.now()+1800;
+  if(stick){stickUntil=Date.now()+1800;requestAnimationFrame(scBottom);setTimeout(scBottom,120)}
   if(near)scBottom()};
 /* รูป/วิดีโอโหลดเสร็จแล้วความสูงเปลี่ยน: ถ้าเพิ่งเปิดแชท ให้ยังชิดล่างสุด */
 ["load","loadedmetadata"].forEach(function(ev){document.addEventListener(ev,function(e){var t=e.target;if(t&&(t.tagName==="IMG"||t.tagName==="VIDEO")&&t.closest&&t.closest("#msgs")&&Date.now()<stickUntil)scBottom()},true)});
@@ -201,7 +201,7 @@ window.render=function(){
   return r};
 
 /* ---------- คีย์บอร์ด: ให้ข้อความล่าสุดชิดช่องพิมพ์ ---------- */
-function kbFix(){var v=window.visualViewport;if(!v)return;document.documentElement.style.setProperty("--kb",Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop))+"px")}
+function kbFix(){var v=window.visualViewport;if(!v)return;var r=document.documentElement.style;r.setProperty("--kb",Math.max(0,Math.round(window.innerHeight-v.height-v.offsetTop))+"px");r.setProperty("--vt",Math.max(0,Math.round(v.offsetTop))+"px")}
 function inCin(){var a=document.activeElement;return view==="chat"&&a&&a.id==="cin"}
 if(window.visualViewport){["resize","scroll"].forEach(function(ev){visualViewport.addEventListener(ev,function(){kbFix();cbMeasure();if(inCin())scBottom()})})}
 document.addEventListener("focusin",function(e){if(e.target&&e.target.id==="cin"){kbFix();[60,250,500].forEach(function(t){setTimeout(function(){if(inCin()){kbFix();scBottom()}},t)})}});
