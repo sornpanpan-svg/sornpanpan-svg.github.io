@@ -4,6 +4,8 @@
 var DAYS=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"],ORDER=[1,2,3,4,5,6,0],LEADS=[5,10,15,20,30,45,60];
 var MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"];
 S.tt=Object.assign({on:false,lead:10,classes:[],key:"",model:""},S.tt||{});S.ttl=S.ttl||{};
+/* ใส่ลิงก์ Cloudflare Worker ตรงนี้ (ดูวิธีใน worker.js) ถ้าใส่แล้วทุกเครื่องใช้ AI ได้เลยโดยไม่ต้องใส่คีย์ */
+var TT_PROXY="";
 var ttDraft=null,ttBusy=false,ttMsg="",ttErr="";
 
 /* ---------- ตัวช่วย ---------- */
@@ -51,7 +53,7 @@ function notiCard(){var T=S.tt,ok=nfGranted(),custom=LEADS.indexOf(T.lead)<0;
   h+='<div class="row" style="margin:10px 0 0;align-items:center"><input id="ttl" type="number" inputmode="numeric" min="1" max="180" placeholder="กำหนดเอง (นาที)" value="'+(custom?T.lead:'')+'"><button style="flex:none;max-width:90px" onclick="ttLead(document.getElementById(\'ttl\').value)">ตกลง</button></div>';
   return h+'<div class="muted" style="margin-top:10px">ตอนนี้ตั้งไว้ ก่อนเรียน '+T.lead+' นาที</div></div>'}
 function manualCard(){return '<details class="card"><summary><b>เพิ่มคาบเรียนเอง</b></summary><div style="margin-top:10px"><select id="mdy">'+ORDER.map(function(d){return '<option value="'+d+'">วัน'+DAYS[d]+'</option>'}).join("")+'</select><div class="row" style="margin-top:8px"><input id="mst" type="time" value="08:30"><input id="men" type="time" value="09:20"></div><input id="msb" maxlength="40" placeholder="ชื่อวิชา" style="margin-bottom:8px"><input id="mrm" maxlength="20" placeholder="ห้องเรียน (ไม่บังคับ)" style="margin-bottom:8px"><div class="err">'+esc(ttErr)+'</div><button style="width:100%" onclick="ttAdd()">เพิ่มคาบเรียน</button></div></details>'}
-function keyCard(){var T=S.tt;return '<details class="card"'+(T.key?'':' open')+'><summary><b>ตั้งค่า AI อ่านตาราง</b> <span class="muted">'+(T.key?'· ใส่คีย์แล้ว':'· ต้องใส่คีย์ก่อนใช้')+'</span></summary><div style="margin-top:10px" class="muted">AI ใช้ Google Gemini (มีแพ็กเกจฟรี) สร้างคีย์ที่ aistudio.google.com/apikey แล้ววางที่นี่ครั้งเดียว คีย์เก็บในเครื่องนี้เท่านั้น รูปตารางจะถูกส่งไปให้ Google อ่านเฉพาะตอนกดอัปโหลด</div><input id="tk" type="password" autocomplete="off" placeholder="วาง API key" value="'+esc(T.key)+'" style="margin:10px 0 8px"><input id="tmd" placeholder="ชื่อโมเดล (เว้นว่าง = อัตโนมัติ)" value="'+esc(T.model)+'" style="margin-bottom:8px"><div class="row"><button onclick="ttSaveKey()">บันทึก</button>'+(T.key?'<button class="ghost" onclick="ttRmKey()">ลบคีย์</button>':'')+'</div></details>'}
+function keyCard(){if(TT_PROXY)return"";var T=S.tt;return '<details class="card"'+(T.key?'':' open')+'><summary><b>ตั้งค่า AI อ่านตาราง</b> <span class="muted">'+(T.key?'· ใส่คีย์แล้ว':'· ต้องใส่คีย์ก่อนใช้')+'</span></summary><div style="margin-top:10px" class="muted">AI ใช้ Google Gemini (มีแพ็กเกจฟรี) สร้างคีย์ที่ aistudio.google.com/apikey แล้ววางที่นี่ครั้งเดียว คีย์เก็บในเครื่องนี้เท่านั้น รูปตารางจะถูกส่งไปให้ Google อ่านเฉพาะตอนกดอัปโหลด</div><input id="tk" type="password" autocomplete="off" placeholder="วาง API key" value="'+esc(T.key)+'" style="margin:10px 0 8px"><input id="tmd" placeholder="ชื่อโมเดล (เว้นว่าง = อัตโนมัติ)" value="'+esc(T.model)+'" style="margin-bottom:8px"><div class="row"><button onclick="ttSaveKey()">บันทึก</button>'+(T.key?'<button class="ghost" onclick="ttRmKey()">ลบคีย์</button>':'')+'</div></details>'}
 function draftHtml(){var d=ttDraft,h=hd("ตรวจตารางที่ AI อ่านได้");
   h+='<div class="card"><b>AI พบ '+d.length+' คาบเรียน</b><div class="muted" style="margin-top:4px">ตรวจชื่อวิชาและเวลาให้ถูกต้อง ลบคาบที่ผิดออกได้ก่อนบันทึก</div></div>';
   ORDER.forEach(function(k){var l=d.filter(function(c){return c.day===k}).sort(sortC);if(!l.length)return;
@@ -92,7 +94,12 @@ var PROMPT="You are reading a Thai school or university timetable image. Extract
 function shrink(file){return new Promise(function(ok,no){var fr=new FileReader();fr.onerror=no;fr.onload=function(){var im=new Image();im.onerror=no;im.onload=function(){
   var m=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);
   var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85).split(",")[1])};im.src=fr.result};fr.readAsDataURL(file)})}
-function callAI(b64){var T=S.tt,list=[T.model].concat(MODELS).filter(function(m,i,a){return m&&a.indexOf(m)===i}),last="";
+function callProxy(b64){
+  return fbInit().then(function(){return firebase.auth().currentUser.getIdToken()}).then(function(tok){
+    return fetch(TT_PROXY,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({image:b64,prompt:PROMPT})})
+  }).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"AI ผิดพลาด ("+r.status+")");return j})},
+    function(e){if(e instanceof TypeError)throw new Error("เชื่อมต่อ AI ไม่ได้ ตรวจอินเทอร์เน็ต");throw e})}
+function callAI(b64){if(TT_PROXY)return callProxy(b64);var T=S.tt,list=[T.model].concat(MODELS).filter(function(m,i,a){return m&&a.indexOf(m)===i}),last="";
   var body=JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{responseMimeType:"application/json"}});
   function tryM(i){if(i>=list.length)return Promise.reject(new Error(last||"AI ไม่ตอบกลับ ลองใหม่อีกครั้ง"));
     return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+list[i]+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":T.key},body:body}).then(function(r){
@@ -112,7 +119,7 @@ function parse(j){var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).ma
     if(!(d>=0&&d<=6)||!s||!e||!n||toMin(e)<=toMin(s))return null;
     return{id:nid()+i,day:d,start:s,end:e,subject:n.slice(0,40),room:String(c.room||"").trim().slice(0,20)}}).filter(Boolean).sort(sortC)}
 window.ttPick=function(inp){var f=inp.files&&inp.files[0];if(!f)return;
-  if(!S.tt.key){ttMsg="ต้องใส่ API key ของ AI ก่อน เลื่อนลงไปที่หัวข้อตั้งค่า AI อ่านตาราง";inp.value="";render();return}
+  if(!S.tt.key&&!TT_PROXY){ttMsg="ต้องใส่ API key ของ AI ก่อน เลื่อนลงไปที่หัวข้อตั้งค่า AI อ่านตาราง";inp.value="";render();return}
   ttBusy=true;ttMsg="";render();
   shrink(f).then(callAI).then(function(j){var l=parse(j);ttBusy=false;
     if(!l.length){ttMsg="AI อ่านตารางไม่ได้ ลองถ่ายรูปให้ชัดและตรงขึ้น หรือเพิ่มคาบเองก็ได้";render();return}
