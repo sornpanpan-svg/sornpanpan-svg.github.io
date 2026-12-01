@@ -56,8 +56,8 @@ html[data-view=chat] #app{padding:0 14px!important;min-height:100vh}
 .chh .ib svg{width:24px;height:24px}
 .msgs{display:flex;flex-direction:column;gap:4px;padding:64px 0 calc(var(--cbh,76px) + var(--kb,0px) + 8px)}
 .cb2{transform:translateY(calc(-1 * var(--kb,0px)))}
-.cb2{max-width:none!important;width:100%;left:0;right:0;padding-left:10px!important;padding-right:10px!important}
-.cb2 .pl2{flex:1 1 auto;width:100%;min-width:0}
+.cb2{display:block!important;max-width:none!important;width:100%!important;left:0;right:0;margin:0!important;padding:0!important;background:transparent}
+.cb2 .pl2{display:flex;width:100%;max-width:none;min-width:0;margin:0;border-radius:22px 22px 0 0;min-height:60px;padding:8px 12px calc(8px + max(0px,env(safe-area-inset-bottom,0px) - var(--kb,0px)))}
 .pl2 #cin{flex:1;min-width:0;max-height:112px;overflow-y:auto;padding:10px 6px;font-size:17px;line-height:1.35;outline:0;white-space:pre-wrap;overflow-wrap:anywhere;background:transparent;color:inherit;border:0;-webkit-user-select:text;user-select:text;cursor:text}
 .pl2 #cin:empty::before{content:attr(data-ph);opacity:.5;pointer-events:none}
 .bub{max-width:80%}
