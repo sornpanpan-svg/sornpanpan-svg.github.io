@@ -3,14 +3,15 @@
 const admin=require("firebase-admin");
 admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))});
 const db=admin.firestore(),FV=admin.firestore.FieldValue;
-const BAD=/registration-token-not-registered|invalid-argument|invalid-registration-token|unregistered/i;
+const BAD=/registration-token-not-registered|invalid-registration-token|unregistered/i;   /* ไม่รวม invalid-argument เพราะอาจเกิดจากข้อมูลที่ส่ง ไม่ใช่ token เสีย */
+const str=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,String(v==null?"":v)]));
 const toks=d=>[...new Set([...(d.tokens||[]),d.token].filter(Boolean))];
 
 /* ส่งให้ทุกเครื่อง (token) ของผู้ใช้คนนั้น เก็บกวาด token ที่เสีย คืนจำนวนเครื่องที่ส่งสำเร็จ */
 async function deliver(ref,d,data,ttl){
   const all=toks(d),bad=[];let ok=0;
   for(const token of all){
-    try{await admin.messaging().send({token,data,webpush:{headers:{Urgency:"high",TTL:String(ttl||7200)}}});ok++}
+    try{await admin.messaging().send({token,data:str(data),webpush:{headers:{Urgency:"high",TTL:String(ttl||7200)}}});ok++}
     catch(e){const c=String(e.code||e.message||"");console.error("send failed:",c);if(BAD.test(c))bad.push(token)}
   }
   if(bad.length){
