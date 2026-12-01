@@ -156,13 +156,13 @@ chatStop();
 /* ---------- 4) แจ้งเตือนเมื่อมีคนทัก (ทุกหน้า + ตอนพับแอป) ---------- */
 var UNR={},wStart=Date.now()-3000,wOn=0;
 function x2watch(){if(wOn||!FB.apiKey||!S.code)return;wOn=1;
-  fbInit().then(function(db){var me=firebase.auth().currentUser.uid;
-    db.collection("messages").where("uids","array-contains",me).where("ts",">",wStart).onSnapshot(function(snap){
-      snap.docChanges().forEach(function(c){if(c.type!=="added")return;var x=c.doc.data();if(c.doc.metadata.hasPendingWrites||x.fromUid===me||x.type==="part")return;
+  fbInit().then(function(db){var me=firebase.auth().currentUser.uid,q=db.collection("messages").where("uids","array-contains",me);
+    var on=function(snap){snap.docChanges().forEach(function(c){if(c.type!=="added")return;var x=c.doc.data();if(c.doc.metadata.hasPendingWrites||x.fromUid===me||x.type==="part"||(+x.ts||0)<=wStart)return;
         if(view==="chat"&&vid===x.from&&!document.hidden)return;
         var f=S.friends.filter(function(q){return q.id===x.from})[0];UNR[x.from]=(UNR[x.from]||0)+1;
         notify("💬 "+(f?f.name:"เพื่อน"),x.type==="img"?"📷 ส่งรูปภาพ":x.type==="vid"?"🎬 ส่งวิดีโอ":x.type==="aud"?"🎤 ส่งข้อความเสียง":String(x.text||"").slice(0,80),"hwchat"+x.from)});
-      navDraw()},function(e){wOn=0;if(e&&e.code==="failed-precondition")toast("แจ้งเตือนแชทต้องสร้าง Index 1 ครั้ง: เปิด Console ของเบราว์เซอร์แล้วกดลิงก์")})}).catch(function(){wOn=0})}
+      navDraw()};
+    q.where("ts",">",wStart).onSnapshot(on,function(e){if(e&&e.code==="failed-precondition")q.onSnapshot(on,function(){wOn=0});else wOn=0})}).catch(function(){wOn=0})}
 var _nd=window.navDraw;window.navDraw=function(){_nd();var n=0;for(var k in UNR)n+=UNR[k];var b=nav.children[2];if(n&&b)b.insertAdjacentHTML("beforeend",'<span class="nb">'+n+'</span>')};
 var _r2=window.render;window.render=function(){if(view==="chat"&&UNR[vid])UNR[vid]=0;return _r2.apply(this,arguments)};
 setInterval(x2watch,4000);x2watch();
@@ -197,3 +197,14 @@ function x2menu(k){var m=document.getElementById("x2m");if(m){var same=m.dataset
   document.getElementById("cb2").appendChild(m)}
 function x2pick(id){var m=document.getElementById("x2m");if(m)m.remove();if(id==="rec")recStart();else document.getElementById(id).click()}
 document.addEventListener("click",function(e){var m=document.getElementById("x2m");if(m&&!e.target.closest("#x2m,.pb"))m.remove()});
+
+/* ---------- แจ้งเตือน: ป๊อปอัปด้านบนแป๊บเดียว แล้วเก็บไว้ที่หน้าแจ้งเตือน ---------- */
+S.nlog=S.nlog||[];
+var x2ts=document.createElement("style");x2ts.textContent="#x2t{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:496px;margin:0 auto;z-index:80;background:var(--ink);color:var(--onink);padding:12px 16px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:15px;line-height:1.35;pointer-events:none;animation:x2d .25s ease}#x2t[hidden]{display:none}@keyframes x2d{from{transform:translateY(-120%);opacity:0}}";document.head.appendChild(x2ts);
+window.toast=function(m){var o=document.getElementById("tst");if(o)o.remove();var e=document.getElementById("x2t");if(!e){e=document.createElement("div");e.id="x2t";document.body.appendChild(e)}
+  e.textContent=m;e.hidden=false;e.style.animation="none";void e.offsetWidth;e.style.animation="";clearTimeout(e._t);e._t=setTimeout(function(){e.hidden=true},2500)};
+function logN(t,b,tag){S.nlog.unshift({t:String(t),b:String(b),ts:Date.now(),g:/^hwchat/.test(tag||"")?String(tag).slice(6):""});S.nlog=S.nlog.slice(0,40);_save()}
+var _nt=window.notify;window.notify=function(t,b,tag){if(!/^hwtest/.test(tag||""))logN(t,b,tag);_nt(t,b,tag)};
+var _bl=window.bell;window.bell=function(){var s=_bl(),l=S.nlog.map(function(n){return '<div class="card"'+(n.g?' onclick="go(\'chat\',\''+esc(n.g)+'\')" style="cursor:pointer"':'')+'><b>'+esc(n.t)+'</b><div>\u200b'+esc(n.b)+'</div><div class="muted">'+fmtT(n.ts)+'</div></div>'}).join("");
+  if(l)l+='<button class="ghost" style="width:100%;margin-bottom:14px" onclick="S.nlog=[];_save();render()">ล้างประวัติแจ้งเตือน</button>';
+  return s.replace("</h1></div>",function(){return "</h1></div>"+l})};
