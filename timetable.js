@@ -6,7 +6,7 @@ var MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"];
 S.tt=Object.assign({on:false,lead:10,classes:[],key:"",model:""},S.tt||{});S.ttl=S.ttl||{};
 /* ใส่ลิงก์ Cloudflare Worker ตรงนี้ (ดูวิธีใน worker.js) ถ้าใส่แล้วทุกเครื่องใช้ AI ได้เลยโดยไม่ต้องใส่คีย์ */
 var TT_PROXY="";
-var ttDraft=null,ttBusy=false,ttMsg="",ttErr="";
+var ttDraft=null,ttBusy=false,ttMsg="",ttErr="",ttEd=null,ttSrc="";
 
 /* ---------- ตัวช่วย ---------- */
 function toMin(s){var p=String(s).split(":");return(+p[0])*60+(+p[1]||0)}
@@ -42,11 +42,12 @@ function todayCard(){var T=S.tt,l=todayList(),n=new Date(),c=curClass(),x=nextCl
   h+=l.map(function(k){var st=k===c?'<span class="bd on">กำลังเรียน</span>':k===x?'<span class="bd">ถัดไป</span>':toMin(k.end)<=nowMin()?'<span class="bd dn">จบแล้ว</span>':'';
     return '<div class="trow'+(toMin(k.end)<=nowMin()?' past':'')+'"><div class="tm"><b>'+k.start+'</b><span>'+k.end+'</span></div><div class="t"><b>'+esc(k.subject)+'</b>'+sub(k)+'</div>'+st+'</div>'}).join("");
   return h+'</div>'}
+function rowHtml(c,w){var del=w==="d"?"ttDraftDel":"ttDel";
+  return '<div class="swr"><button class="swd l" aria-label="ลบคาบนี้" onclick="'+del+'('+c.id+')">ลบ</button><button class="swd r" aria-label="ลบคาบนี้" onclick="'+del+'('+c.id+')">ลบ</button><div class="trow swi"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b>'+esc(c.subject)+'</b>'+sub(c)+'</div><button class="ghost ed" onclick="ttEdit(\''+w+'\','+c.id+')">แก้ไข</button></div></div>'}
 function weekCard(){var T=S.tt;if(!T.classes.length)return"";
-  var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div>',td=new Date().getDay();
+  var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div><div class="muted" style="margin:-4px 0 10px">เลื่อนวิชาไปทางซ้ายหรือขวาเพื่อลบ</div>',td=new Date().getDay();
   ORDER.forEach(function(d){var l=T.classes.filter(function(c){return c.day===d}).sort(sortC);if(!l.length)return;
-    h+='<div class="card"><div class="dh'+(d===td?' now':'')+'">'+DAYS[d]+(d===td?' · วันนี้':'')+'</div>'+l.map(function(c){
-      return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b onclick="ttRen(\'w\','+c.id+')" style="cursor:pointer">'+esc(c.subject)+' ✎</b>'+sub(c)+'</div><button class="x" aria-label="ลบคาบนี้" onclick="ttDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
+    h+='<div class="card"><div class="dh'+(d===td?' now':'')+'">'+DAYS[d]+(d===td?' · วันนี้':'')+'</div>'+l.map(function(c){return rowHtml(c,"w")}).join("")+'</div>'});
   return h+'<button class="danger" style="width:100%" onclick="ttClear()">ลบตารางทั้งหมด</button>'}
 function notiCard(){var T=S.tt,ok=nfGranted(),custom=LEADS.indexOf(T.lead)<0;
   var h='<div class="sec"><h2>แจ้งเตือนก่อนเรียน</h2></div><div class="card"><div class="fxb" style="margin-top:0"><span><b>เตือนเมื่อใกล้ถึงคาบเรียน</b><div class="muted">'+(T.on&&ok?'เปิดอยู่':T.on?'ต้องอนุญาตการแจ้งเตือนของเครื่องก่อน':'ปิดอยู่')+'</div></span><button class="'+(T.on&&ok?'on':'')+'" onclick="ttToggle()">'+(T.on&&ok?'เปิด':'ปิด')+'</button></div>';
@@ -55,26 +56,40 @@ function notiCard(){var T=S.tt,ok=nfGranted(),custom=LEADS.indexOf(T.lead)<0;
   return h+'<div class="muted" style="margin-top:10px">ตอนนี้ตั้งไว้ ก่อนเรียน '+T.lead+' นาที</div></div>'}
 function manualCard(){return '<details class="card"><summary><b>เพิ่มคาบเรียนเอง</b></summary><div style="margin-top:10px"><select id="mdy">'+ORDER.map(function(d){return '<option value="'+d+'">วัน'+DAYS[d]+'</option>'}).join("")+'</select><div class="row" style="margin-top:8px"><input id="mst" type="time" value="08:30"><input id="men" type="time" value="09:20"></div><input id="msb" maxlength="40" placeholder="ชื่อวิชา" style="margin-bottom:8px"><input id="mrm" maxlength="20" placeholder="ห้องเรียน (ไม่บังคับ)" style="margin-bottom:8px"><div class="err">'+esc(ttErr)+'</div><button style="width:100%" onclick="ttAdd()">เพิ่มคาบเรียน</button></div></details>'}
 function keyCard(){if(TT_PROXY)return"";var T=S.tt;return '<details class="card"'+(T.key?'':' open')+'><summary><b>ตั้งค่า AI อ่านตาราง</b> <span class="muted">'+(T.key?'· ใส่คีย์แล้ว':'· ต้องใส่คีย์ก่อนใช้')+'</span></summary><div style="margin-top:10px" class="muted">AI ใช้ Google Gemini (มีแพ็กเกจฟรี) สร้างคีย์ที่ aistudio.google.com/apikey แล้ววางที่นี่ครั้งเดียว คีย์เก็บในเครื่องนี้เท่านั้น รูปตารางจะถูกส่งไปให้ Google อ่านเฉพาะตอนกดอัปโหลด</div><input id="tk" type="password" autocomplete="off" placeholder="วาง API key" value="'+esc(T.key)+'" style="margin:10px 0 8px"><input id="tmd" placeholder="ชื่อโมเดล (เว้นว่าง = อัตโนมัติ)" value="'+esc(T.model)+'" style="margin-bottom:8px"><div class="row"><button onclick="ttSaveKey()">บันทึก</button>'+(T.key?'<button class="ghost" onclick="ttRmKey()">ลบคีย์</button>':'')+'</div></details>'}
-function draftHtml(){var d=ttDraft,h=hd("ตรวจตารางที่ AI อ่านได้");
-  h+='<div class="card"><b>AI พบ '+d.length+' คาบเรียน</b><div class="muted" style="margin-top:4px">ตรวจชื่อวิชาและเวลาให้ถูกต้อง ลบคาบที่ผิดออกได้ก่อนบันทึก</div></div>';
+function shareCard(){if(!S.tt.classes.length)return"";
+  return '<div class="sec"><h2>แชร์ตารางให้เพื่อน</h2></div><div class="card"><div class="muted" style="margin-bottom:10px">ส่งลิงก์ให้เพื่อนที่ยังไม่มีตาราง เพื่อนเปิดลิงก์แล้วกด "ใช้ตารางนี้" ได้เลย ไม่ต้องอัปโหลดรูปใหม่</div><div class="row" style="margin:0"><button class="ghost" onclick="ttCopyLink()">คัดลอกลิงก์</button><button onclick="ttShare()">ส่งให้เพื่อน</button></div></div>'}
+function recvCard(){return '<details class="card"'+(S.tt.classes.length?'':' open')+'><summary><b>รับตารางจากเพื่อน</b></summary><div class="muted" style="margin-top:10px">วางลิงก์ที่เพื่อนส่งมา แล้วกดดูตาราง</div><div class="row" style="margin:10px 0 0;align-items:center"><input id="tgi" placeholder="วางลิงก์ตารางที่นี่" autocomplete="off"><button style="flex:none;max-width:110px" onclick="ttRecv()">ดูตาราง</button></div></details>'}
+function editHtml(){var E=ttEd,l=E.w==="d"?ttDraft:S.tt.classes,c=l.filter(function(x){return x.id===E.id})[0];if(!c){ttEd=null;return ttView()}
+  var v=function(x){return esc(x||"")};
+  return '<div class="top"><button class="ib" aria-label="กลับ" onclick="ttEdCancel()" style="font-size:30px">‹</button><h1>แก้ไขคาบเรียน</h1></div><div class="card"><select id="edy">'+ORDER.map(function(d){return '<option value="'+d+'"'+(d===c.day?' selected':'')+'>วัน'+DAYS[d]+'</option>'}).join("")+'</select><div class="row" style="margin-top:8px"><input id="est" type="time" value="'+c.start+'"><input id="een" type="time" value="'+c.end+'"></div><input id="esb" maxlength="60" placeholder="ชื่อวิชา" value="'+v(c.subject)+'" style="margin-bottom:8px"><input id="ecd" maxlength="20" placeholder="รหัสวิชา (ไม่บังคับ)" value="'+v(c.code)+'" style="margin-bottom:8px"><input id="erm" maxlength="20" placeholder="ห้องเรียน (ไม่บังคับ)" value="'+v(c.room)+'" style="margin-bottom:8px"><div class="err">'+esc(ttErr)+'</div><div class="row" style="margin-top:8px"><button class="ghost" onclick="ttEdCancel()">ยกเลิก</button><button onclick="ttEdSave()">บันทึก</button></div></div>'}
+function draftHtml(){var d=ttDraft,sh=ttSrc==="share",h=hd(sh?"ตารางที่เพื่อนแชร์มา":"ตรวจตารางที่ AI อ่านได้");
+  h+='<div class="card"><b>'+(sh?'พบ ':'AI พบ ')+d.length+' คาบเรียน</b><div class="muted" style="margin-top:4px">'+(sh?'ตรวจดูตารางของเพื่อน แก้ไขหรือเลื่อนลบคาบที่ไม่ต้องการได้ก่อนบันทึก':'ตรวจชื่อวิชาและเวลาให้ถูกต้อง แก้ไขหรือเลื่อนลบคาบที่ผิดได้ก่อนบันทึก')+'</div></div>';
   ORDER.forEach(function(k){var l=d.filter(function(c){return c.day===k}).sort(sortC);if(!l.length)return;
-    h+='<div class="card"><div class="dh">'+DAYS[k]+'</div>'+l.map(function(c){return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b onclick="ttRen(\'d\','+c.id+')" style="cursor:pointer">'+esc(c.subject)+' ✎</b>'+sub(c)+'</div><button class="x" aria-label="ลบ" onclick="ttDraftDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
-  return h+'<div class="row" style="margin-top:14px"><button class="ghost" onclick="ttDraft=null;render()">ยกเลิก</button><button onclick="ttUse()"'+(d.length?'':' disabled')+'>ใช้ตารางนี้</button></div>'}
+    h+='<div class="card"><div class="dh">'+DAYS[k]+'</div>'+l.map(function(c){return rowHtml(c,"d")}).join("")+'</div>'});
+  return h+'<div class="row" style="margin-top:14px"><button class="ghost" onclick="ttDraft=null;ttSrc=\'\';render()">ยกเลิก</button><button onclick="ttUse()"'+(d.length?'':' disabled')+'>ใช้ตารางนี้</button></div>'}
 window.ttView=function(){
+  if(ttEd)return editHtml();
   if(ttDraft)return draftHtml();
   var h=hd("ตารางเรียน")+todayCard();
   h+='<div class="sec"><h2>เมนู</h2></div><label class="ttm'+(ttBusy?' busy':'')+'"><span class="num">1</span><div class="t"><b>'+(ttBusy?'AI กำลังอ่านตาราง...':'อัปโหลดตารางเรียน')+'</b><div class="muted">'+(ttBusy?'รอสักครู่ ประมาณ 10-30 วินาที':'ถ่ายรูปหรือเลือกรูปตารางเรียน แล้วให้ AI วิเคราะห์ว่าเรียนอะไรบ้าง')+'</div></div><span class="chev">›</span><input type="file" accept="image/*" hidden onchange="ttPick(this)"'+(ttBusy?' disabled':'')+'></label>';
   if(ttMsg)h+='<div class="card ttmsg">'+esc(ttMsg)+'</div>';
-  return h+notiCard()+weekCard()+'<div class="sec"><h2>ตั้งค่าเพิ่มเติม</h2></div>'+manualCard()+keyCard()};
+  h+=recvCard();
+  return h+notiCard()+weekCard()+shareCard()+'<div class="sec"><h2>ตั้งค่าเพิ่มเติม</h2></div>'+manualCard()+keyCard()};
 
 /* ---------- การทำงาน ---------- */
 function nid(){return Date.now()*100+Math.floor(Math.random()*100)}
 window.ttDel=function(id){S.tt.classes=S.tt.classes.filter(function(c){return c.id!==id});save();render()};
 window.ttClear=function(){if(!confirm("ลบตารางเรียนทั้งหมดใช่ไหม"))return;S.tt.classes=[];S.ttl={};save();render()};
-window.ttRen=function(w,id){var l=w==="d"?ttDraft:S.tt.classes,c=l.filter(function(x){return x.id===id})[0];if(!c)return;
-  var n=prompt("แก้ชื่อวิชา",c.subject);if(n===null)return;n=n.trim().slice(0,60);if(!n)return;c.subject=n;if(w!=="d")save();render()};
+window.ttEdit=function(w,id){ttEd={w:w,id:id};ttErr="";render();window.scrollTo(0,0)};
+window.ttEdCancel=function(){ttEd=null;ttErr="";render()};
+window.ttEdSave=function(){var g=function(i){return document.getElementById(i).value.trim()},E=ttEd,l=E.w==="d"?ttDraft:S.tt.classes,c=l.filter(function(x){return x.id===E.id})[0];if(!c){ttEd=null;render();return}
+  var a=g("est"),b=g("een"),n=g("esb");
+  if(!n){ttErr="ใส่ชื่อวิชาก่อน";render();return}
+  if(!a||!b||toMin(b)<=toMin(a)){ttErr="เวลาเลิกต้องหลังเวลาเริ่ม";render();return}
+  c.day=+document.getElementById("edy").value;c.start=a;c.end=b;c.subject=n.slice(0,60);c.code=g("ecd").slice(0,20);c.room=g("erm").slice(0,20);
+  ttEd=null;ttErr="";if(E.w!=="d"){S.ttl={};save()}render();toast("แก้ไขแล้ว")};
 window.ttDraftDel=function(id){ttDraft=ttDraft.filter(function(c){return c.id!==id});render()};
-window.ttUse=function(){S.tt.classes=ttDraft.slice();ttDraft=null;ttMsg="บันทึกตารางเรียนแล้ว";S.ttl={};save();render();
+window.ttUse=function(){if(ttSrc==="share"&&S.tt.classes.length&&!confirm("คุณมีตารางเรียนอยู่แล้ว ต้องการแทนที่ด้วยตารางของเพื่อนไหม"))return;S.tt.classes=ttDraft.slice();ttDraft=null;ttSrc="";ttMsg="บันทึกตารางเรียนแล้ว";S.ttl={};save();render();
   if(!S.tt.on)toast("บันทึกแล้ว เลื่อนลงไปเปิดแจ้งเตือนก่อนเรียนได้")};
 window.ttLead=function(v){v=Math.round(+v);if(!(v>=1&&v<=180)){toast("ใส่เวลา 1 ถึง 180 นาที");return}S.tt.lead=v;save();render()};
 window.ttToggle=function(){var T=S.tt;
@@ -130,6 +145,46 @@ window.ttPick=function(inp){var f=inp.files&&inp.files[0];if(!f)return;
     if(!l.length){ttMsg="AI อ่านตารางไม่ได้ ลองถ่ายรูปให้ชัดและตรงขึ้น หรือเพิ่มคาบเองก็ได้";render();return}
     ttDraft=l;render();window.scrollTo(0,0)}).catch(function(e){ttBusy=false;ttMsg=(e&&e.message)||"อ่านตารางไม่สำเร็จ ลองใหม่อีกครั้ง";render()})};
 
+
+/* ---------- แชร์ตารางให้เพื่อน (ลิงก์ ไม่ต้องใช้เซิร์ฟเวอร์) ---------- */
+var SHARE_URL="https://sornpanpan-svg.github.io/";
+function b64e(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64d(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return decodeURIComponent(escape(atob(t)))}
+function shareLink(){var a=S.tt.classes.map(function(c){return[c.day,c.start,c.end,c.subject,c.code||"",c.room||""]});return SHARE_URL+"#tt="+b64e(JSON.stringify(a))}
+function decodeShare(raw){try{var s=String(raw||"").trim(),m=/tt=([A-Za-z0-9_-]+)/.exec(s),a=JSON.parse(b64d(m?m[1]:s));if(!Array.isArray(a))return null;
+  var fix=function(x){var q=String(x||"").match(/^(\d{1,2}):(\d{2})$/);if(!q||+q[1]>23||+q[2]>59)return null;return p2(+q[1])+":"+q[2]};
+  return a.slice(0,120).map(function(r,i){if(!Array.isArray(r))return null;var d=Math.round(+r[0]),st=fix(r[1]),en=fix(r[2]),n=String(r[3]||"").trim().slice(0,60);
+    if(!(d>=0&&d<=6)||!st||!en||!n||toMin(en)<=toMin(st))return null;
+    return{id:nid()+i,day:d,start:st,end:en,subject:n,code:String(r[4]||"").trim().slice(0,20),room:String(r[5]||"").trim().slice(0,20)}}).filter(Boolean).sort(sortC)}catch(e){return null}}
+function cp(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast("คัดลอกลิงก์แล้ว")},function(){toast("คัดลอกไม่ได้")});else toast("คัดลอกไม่ได้")}
+window.ttCopyLink=function(){if(!S.tt.classes.length)return;cp(shareLink())};
+window.ttShare=function(){if(!S.tt.classes.length)return;var u=shareLink(),t="ตารางเรียนของฉัน ("+S.tt.classes.length+" คาบ) เปิดลิงก์นี้เพื่อรับตารางไปใช้ได้เลย";
+  if(navigator.share)navigator.share({title:"ตารางเรียน",text:t,url:u}).catch(function(){});else cp(t+"\n"+u)};
+window.ttRecv=function(){var el=document.getElementById("tgi"),l=decodeShare(el&&el.value);
+  if(!l||!l.length){ttMsg="ลิงก์ตารางไม่ถูกต้อง ลองให้เพื่อนส่งลิงก์ใหม่";render();return}
+  ttMsg="";ttDraft=l;ttSrc="share";render();window.scrollTo(0,0)};
+function ttFromHash(){var m=/^#tt=/.test(location.hash);if(!m)return;var l=decodeShare(location.hash.slice(1));
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  if(!l||!l.length){toast("ลิงก์ตารางไม่ถูกต้อง");return}
+  ttDraft=l;ttSrc="share";ttEd=null;if(view!=="tt")go("tt");else render()}
+window.addEventListener("hashchange",ttFromHash);
+setTimeout(ttFromHash,500);
+
+/* ---------- ปัดลบคาบเรียน (เลื่อนซ้ายหรือขวา) ---------- */
+var SW=88,swS=null;
+function swClose(ex){document.querySelectorAll(".swi.open").forEach(function(e){if(e!==ex){e.classList.remove("open");e.style.transform="";e.dataset.o=0}})}
+document.addEventListener("pointerdown",function(e){var r=e.target.closest&&e.target.closest(".swi");
+  if(!r){swClose();return}if(e.target.closest("button"))return;swClose(r);
+  swS={el:r,x:e.clientX,y:e.clientY,base:r.classList.contains("open")?(+r.dataset.o||0):0,lock:0,t:0,id:e.pointerId}});
+document.addEventListener("pointermove",function(e){if(!swS||e.pointerId!==swS.id)return;var dx=e.clientX-swS.x,dy=e.clientY-swS.y;
+  if(!swS.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)>Math.abs(dx)){swS=null;return}swS.lock=1;swS.el.classList.add("drag");try{swS.el.setPointerCapture(e.pointerId)}catch(x){}}
+  swS.t=Math.max(-SW,Math.min(SW,swS.base+dx));swS.el.style.transform="translateX("+swS.t+"px)"});
+function swEnd(){if(!swS)return;var el=swS.el;el.classList.remove("drag");
+  if(swS.lock){var t=swS.t;if(Math.abs(t)>SW/2){var o=t>0?SW:-SW;el.style.transform="translateX("+o+"px)";el.classList.add("open");el.dataset.o=o}else{el.style.transform="";el.classList.remove("open");el.dataset.o=0}}
+  else if(el.classList.contains("open")){el.classList.remove("open");el.style.transform="";el.dataset.o=0}
+  swS=null}
+document.addEventListener("pointerup",swEnd);document.addEventListener("pointercancel",swEnd);
+
 /* ---------- แจ้งเตือนใกล้เรียน (ตอนเปิดแอปอยู่) ---------- */
 function ttCheck(){var T=S.tt;if(!T.on||!nfGranted()||!T.classes.length)return;
   var today=ymd(new Date()),n=nowMin(),fired=false;
@@ -141,7 +196,7 @@ function ttCheck(){var T=S.tt;if(!T.on||!nfGranted()||!T.classes.length)return;
   if(fired)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 setInterval(ttCheck,20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)ttCheck()});
-setInterval(function(){var a=document.activeElement,t=a&&a.tagName;if(document.hidden||t==="INPUT"||t==="SELECT"||ttDraft||ttBusy)return;if(view==="home"||view==="tt")render()},60000);
+setInterval(function(){var a=document.activeElement,t=a&&a.tagName;if(document.hidden||t==="INPUT"||t==="SELECT"||ttDraft||ttBusy||ttEd||document.querySelector(".swi.open"))return;if(view==="home"||view==="tt")render()},60000);
 
 /* ---------- แจ้งเตือนตอนปิดแอป: ส่งตารางขึ้น Firestore ให้เซิร์ฟเวอร์ ---------- */
 var _tpt;
@@ -175,6 +230,12 @@ var css=`
 .ttm .num{width:40px;height:40px;border-radius:50%;background:var(--pur);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
 .ttm .t{flex:1;min-width:0}.ttm .chev{font-size:28px;color:var(--muted);flex:none}
 .ttmsg{color:var(--text);font-size:16px}
+.swr{position:relative;overflow:hidden}.swr+.swr{border-top:1px solid var(--line)}
+.swi{position:relative;z-index:1;background:var(--card);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .2s ease;will-change:transform}
+.swi.drag{transition:none}
+.swd{position:absolute;top:0;bottom:0;width:88px;min-height:0;padding:0;border:0;border-radius:0;background:#d64545;color:#fff;font-weight:700;font-size:16px}
+.swd.l{left:0}.swd.r{right:0}
+.ed{flex:none;min-height:36px;padding:0 14px;font-size:14px;border-radius:12px}
 details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}
 `;
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
