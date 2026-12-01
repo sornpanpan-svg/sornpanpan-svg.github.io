@@ -50,6 +50,30 @@ async function duePush(){
   }
   return sent}
 
+/* ---------- 1.5) เตือนก่อนเข้าเรียน (ตารางเรียนที่แอปส่งขึ้นมาไว้ที่ push/{uid}.tt) ---------- */
+async function classPush(){
+  const snap=await db.collection("push").where("tt.on","==",true).get();
+  const now=Date.now();let sent=0;
+  for(const doc of snap.docs){
+    const d=doc.data(),T=d.tt||{};
+    if(!toks(d).length)continue;
+    const off=(typeof d.tz==="number"?d.tz:420)*60000,loc=new Date(now+off);
+    const today=loc.toISOString().slice(0,10),dow=loc.getUTCDay(),nowMin=loc.getUTCHours()*60+loc.getUTCMinutes();
+    const lead=Math.min(180,Math.max(1,+T.lead||10)),done={};
+    for(const k of Object.keys(d.ttsent||{}))if(k.split("|")[1]===today)done[k]=1;
+    let changed=false;
+    for(const c of T.classes||[]){
+      if(c.d!==dow)continue;
+      const p=String(c.s||"").split(":"),st=(+p[0])*60+(+p[1]||0),key=c.id+"|"+today;
+      if(isNaN(st)||done[key]||nowMin<st-lead||nowMin>=st)continue;
+      const ok=await deliver(doc.ref,d,{title:"ใกล้ถึงเวลาเรียนแล้ว",body:String(c.n||"").slice(0,40)+" เริ่ม "+c.s+(c.r?" · ห้อง "+c.r:"")+" (อีก "+(st-nowMin)+" นาที)",tag:"tt"+c.id},1200);
+      if(!ok)break;
+      done[key]=1;changed=true;sent++;
+    }
+    if(changed||Object.keys(d.ttsent||{}).length!==Object.keys(done).length)await doc.ref.update({ttsent:done});
+  }
+  return sent}
+
 /* ---------- 2) คำขอเป็นเพื่อนใหม่ (ส่งครั้งเดียวต่อคำขอ) ---------- */
 async function reqPush(){
   let sent=0;
@@ -108,6 +132,6 @@ async function chatPush(){
   return sent}
 
 (async()=>{
-  const a=await duePush(),b=await reqPush(),c=await chatPush();
-  console.log("sent due:",a,"requests:",b,"chat:",c);
+  const a=await duePush(),t=await classPush(),b=await reqPush(),c=await chatPush();
+  console.log("sent due:",a,"classes:",t,"requests:",b,"chat:",c);
 })().catch(e=>{console.error(e);process.exit(1)});

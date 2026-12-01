@@ -121,8 +121,8 @@ function home(){
   var h='<div class="hd"><div><h1>สวัสดีตอน'+g+'</h1><div>'+esc(S.name)+'</div></div><div class="ic"><button class="ib" aria-label="แจ้งเตือน" onclick="go(\'bell\')">'+IBELL+(due?'<span class="dot">'+due+'</span>':'')+'</button><button class="ib" aria-label="เพื่อน" onclick="go(\'friends\')">'+IADD+'</button><button class="ib" aria-label="โปรไฟล์" onclick="go(\'prof\',\'me\')">'+av(S,0)+'</button></div></div>';
   h+='<button class="pill" onclick="go(\'add\');setTimeout(function(){var i=document.getElementById(\'tt\');if(i)i.focus()},50)"><span style="font-size:24px">＋</span> เพิ่มการบ้าน / งานค้าง</button>';
   h+='<div class="sec"><h2>ภาพรวมการเรียน</h2></div><div class="chips">'+[["all","ทั้งหมด"],["day","รายวัน"],["week","รายสัปดาห์"],["month","รายเดือน"]].map(function(x){return '<button class="'+(F===x[0]?'on':'')+'" onclick="F=\''+x[0]+'\';render()">'+x[1]+'</button>'}).join("")+'</div>';
-  h+='<div class="hero" onclick="go(\'prog\')" style="cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:20px">ความคืบหน้าการเรียนรวม<span class="lm">▲</span></div><div class="big">'+pc+'%</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>';
-  h+='<div class="pair"><div class="mini a" onclick="tab=\'d\';go(\'tasks\')" style="cursor:pointer"><div class="hh">งานที่ส่งแล้ว<span class="lm">▲</span></div><div class="n">'+dn+'</div></div><div class="mini b" onclick="tab=\'p\';go(\'tasks\')" style="cursor:pointer"><div class="hh">การบ้านค้างส่ง<span class="lm bk">▼</span></div><div class="n">'+(fl.length-dn)+'</div></div></div>';
+  h+=(typeof window.ttHero==="function"?window.ttHero():'<div class="hero" onclick="go(\'tt\')" style="cursor:pointer"><div style="font-size:20px">ตารางเรียน</div></div>');
+  h+='<div class="pair"><div class="mini a" onclick="tab=\'d\';go(\'tasks\')" style="cursor:pointer"><div class="hh">งานที่ส่งแล้ว</div><div class="n">'+dn+'<small>งาน</small></div></div><div class="mini b" onclick="tab=\'p\';go(\'tasks\')" style="cursor:pointer"><div class="hh">การบ้านค้างส่ง</div><div class="n">'+(fl.length-dn)+'<small>งาน</small></div></div></div>';
   h+=(window.badgesHtml?badgesHtml():'');
   return h}
 function tasks(){
@@ -168,7 +168,7 @@ function settings(){
   else h+='<div class="muted" style="margin-bottom:10px">เปิดใช้รหัสผ่านอยู่</div><div class="row"><button class="ghost" onclick="editPw=true;msg=\'\';render()">เปลี่ยนรหัส</button><button class="danger" onclick="rmPw()">ลบรหัส</button></div>';
   h+='</div><div class="sec"><h2>อัปเดตแอป</h2></div><div class="card"><div class="muted" id="ver" style="margin-bottom:10px">เวอร์ชัน '+APP_VERSION+'</div><button class="ghost" style="width:100%" onclick="checkUpdate()">ตรวจสอบอัปเดต</button><div class="muted" id="updmsg" style="margin-top:8px"></div></div>';
   return h+'<p class="muted">ข้อมูลเก็บในเครื่องนี้เท่านั้น รหัสผ่านใช้ล็อกหน้าแอป ไม่ใช่การเข้ารหัสข้อมูล</p>'}
-function render(){var V={home:home,tasks:tasks,bell:bell,friends:friends,prof:prof,set:settings,edit:edit,add:add,submit:submitV,prog:progV,feed:function(){return window.feed()},newpost:function(){return window.newpost()}};document.getElementById("app").innerHTML=V[view]()}
+function render(){var V={home:home,tasks:tasks,bell:bell,friends:friends,prof:prof,set:settings,edit:edit,add:add,submit:submitV,tt:function(){return window.ttView()},feed:function(){return window.feed()},newpost:function(){return window.newpost()}};document.getElementById("app").innerHTML=V[view]()}
 function go(v,id){if(v==="home")hist=[];else hist.push([view,vid]);view=v;vid=id;editPw=false;msg="";render();window.scrollTo(0,0)}
 function back(){var h=hist.pop()||["home",null];view=h[0];vid=h[1];editPw=false;render();window.scrollTo(0,0)}
 function addTask(){var i=document.getElementById("tt"),t=i.value.trim();if(!t){i.focus();return}
@@ -193,10 +193,6 @@ function lineSvg(vals,days,unit,max){
   if(n<=14)vals.forEach(function(v,i){s+='<circle class="dt" cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5"/>'});
   [0,Math.floor((n-1)/2),n-1].forEach(function(i,j){var q=days[i].split("-");s+='<text class="tx" x="'+X(i)+'" y="'+(H-8)+'" text-anchor="'+(j==0?"start":j==2?"end":"middle")+'">'+(+q[2])+'/'+(+q[1])+'</text>'});
   return s+'</svg>'}
-function progV(){var days=dayList(R),pc=days.map(pctAt),mn=days.map(function(k){return S.log[k]||0}),all=S.tasks.length,dn=doneN(),now=all?Math.round(dn/all*100):0;
-  return hd("ความคืบหน้าการเรียน")+'<div class="hero" style="min-height:130px"><div style="font-size:18px">ความคืบหน้ารวมตอนนี้</div><div class="big" style="margin-top:12px">'+now+'%</div><div style="margin-top:8px;opacity:.9">ส่งแล้ว '+dn+' จาก '+all+' งาน</div></div><div class="seg" style="margin-top:14px">'+[7,30].map(function(n){return '<button class="'+(R===n?'on':'')+'" onclick="R='+n+';render()">'+n+' วันล่าสุด</button>'}).join("")+'</div>'
-  +'<div class="card"><h2 style="margin-bottom:6px">ความคืบหน้างานที่ส่ง (%)</h2>'+lineSvg(pc,days,"%",100)+'<div class="muted">งานที่ส่งแล้วเทียบกับงานทั้งหมดที่เพิ่มไว้ถึงวันนั้น</div></div>'
-  +'<div class="card"><h2 style="margin-bottom:6px">เวลาอ่านหนังสือ (นาทีต่อวัน)</h2>'+lineSvg(mn,days,"",Math.max(30,Math.max.apply(null,mn)))+'</div>'}
 function saveEdit(id){var t=S.tasks.filter(function(x){return x.id===id})[0];if(!t)return;var n=document.getElementById("et").value.trim();if(!n){document.getElementById("et").focus();return}
   t.t=n;t.s=document.getElementById("es").value.trim();t.due=document.getElementById("ed").value;var a=new Date(document.getElementById("ea").value).getTime();if(a)t.at=a;save();back()}
 function delTask(id){if(!confirm("ลบการบ้านนี้ใช่ไหม"))return;S.tasks=S.tasks.filter(function(x){return x.id!==id});save();back()}
@@ -223,7 +219,7 @@ function showLock(){var L=document.getElementById("lock");L.hidden=false;
 function unlock(){var v=document.getElementById("lp").value;if(hash(v)===S.pw){document.getElementById("lock").hidden=true;document.getElementById("lock").innerHTML=""}else{document.getElementById("le").textContent="รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง";document.getElementById("lp").value=""}}
 
 /* ===== ระบบอัปเดตอัตโนมัติ (PWA) ===== */
-var APP_VERSION="1.4.0",swReg=null,reloading=false;
+var APP_VERSION="1.5.0",swReg=null,reloading=false;
 function showUpd(){document.getElementById("upd").hidden=false}
 function setUpdMsg(t){var m=document.getElementById("updmsg");if(m)m.textContent=t}
 function applyUpdate(){if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}else{location.reload()}}
@@ -252,5 +248,6 @@ applyTheme();render();if(S.pw)showLock();
   <script src="extras2.js"></script>
   <script src="extras3.js"></script>
   <script src="extras4.js"></script>
+  <script src="timetable.js"></script>
 </body>
 </html>

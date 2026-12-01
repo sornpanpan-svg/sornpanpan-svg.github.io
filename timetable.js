@@ -1,0 +1,170 @@
+/* timetable.js : ตารางเรียน + ให้ AI อ่านรูปตาราง + แจ้งเตือนก่อนเรียน
+   วางต่อจาก extras4.js:  <script src="timetable.js"></script> */
+(function(){
+var DAYS=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"],ORDER=[1,2,3,4,5,6,0],LEADS=[5,10,15,20,30,45,60];
+var MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"];
+S.tt=Object.assign({on:false,lead:10,classes:[],key:"",model:""},S.tt||{});S.ttl=S.ttl||{};
+var ttDraft=null,ttBusy=false,ttMsg="",ttErr="";
+
+/* ---------- ตัวช่วย ---------- */
+function toMin(s){var p=String(s).split(":");return(+p[0])*60+(+p[1]||0)}
+function p2(n){return String(n).padStart(2,"0")}
+function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
+function sortC(a,b){return a.day-b.day||toMin(a.start)-toMin(b.start)}
+function todayList(){var d=new Date().getDay();return S.tt.classes.filter(function(c){return c.day===d}).sort(sortC)}
+function rng(c){return c.start+" – "+c.end}
+function nextClass(){var n=nowMin();return todayList().filter(function(c){return toMin(c.start)>n&&toMin(c.end)>n})[0]||null}
+function curClass(){var n=nowMin();return todayList().filter(function(c){return toMin(c.start)<=n&&n<toMin(c.end)})[0]||null}
+
+/* ---------- การ์ดหน้าแรก ---------- */
+window.ttHero=function(){
+  var T=S.tt,go_=' onclick="go(\'tt\')" style="cursor:pointer"';
+  if(!T.classes.length)return '<div class="hero tt"'+go_+'><div class="tk">ตารางเรียน</div><div class="tv">ยังไม่มีตารางเรียน</div><div class="tn"><span>อัปโหลดรูปตาราง ให้ AI ช่วยอ่านให้</span><b>เริ่มเลย ›</b></div></div>';
+  var l=todayList(),c=curClass(),x=nextClass(),line;
+  if(!l.length)return '<div class="hero tt"'+go_+'><div class="tk">ตารางเรียนวันนี้</div><div class="tv">วันนี้ไม่มีคาบเรียน</div><div class="tn"><span>พักผ่อนหรือทบทวนบทเรียนได้เลย</span><b>ดูตาราง ›</b></div></div>';
+  if(c)line='<span>กำลังเรียน · '+esc(c.subject)+'</span><b>ถึง '+c.end+'</b>';
+  else if(x)line='<span>คาบถัดไป · '+esc(x.subject)+'</span><b>'+x.start+'</b>';
+  else line='<span>เรียนครบทุกคาบแล้ววันนี้</span><b>เก่งมาก</b>';
+  return '<div class="hero tt"'+go_+'><div class="tk">ตารางเรียนวันนี้</div><div class="tv">'+l.length+' คาบ<small> · '+l[0].start+' – '+l[l.length-1].end+'</small></div><div class="tn">'+line+'</div></div>'};
+
+/* ---------- หน้าตารางเรียน ---------- */
+function summary(){var l=todayList();if(!l.length)return "";
+  var names=[];l.forEach(function(c){if(names.indexOf(c.subject)<0)names.push(c.subject)});
+  return 'วันนี้เรียน '+names.join(" · ")}
+function todayCard(){var T=S.tt,l=todayList(),n=new Date(),c=curClass(),x=nextClass();
+  var h='<div class="card ttc"><div class="muted">วัน'+DAYS[n.getDay()]+'ที่ '+n.getDate()+'</div>';
+  if(!T.classes.length)return h+'<h2 style="margin-top:4px">ยังไม่มีตารางเรียน</h2><div class="muted" style="margin-top:6px">กดเมนู 1 ด้านล่างเพื่ออัปโหลดตาราง</div></div>';
+  if(!l.length)return h+'<h2 style="margin-top:4px">วันนี้ไม่มีคาบเรียน</h2></div>';
+  h+='<h2 style="margin:4px 0 4px">วันนี้เรียน '+l.length+' คาบ</h2><div class="muted" style="margin-bottom:10px">'+esc(summary())+'</div>';
+  h+=l.map(function(k){var st=k===c?'<span class="bd on">กำลังเรียน</span>':k===x?'<span class="bd">ถัดไป</span>':toMin(k.end)<=nowMin()?'<span class="bd dn">จบแล้ว</span>':'';
+    return '<div class="trow'+(toMin(k.end)<=nowMin()?' past':'')+'"><div class="tm"><b>'+k.start+'</b><span>'+k.end+'</span></div><div class="t"><b>'+esc(k.subject)+'</b>'+(k.room?'<div class="muted">ห้อง '+esc(k.room)+'</div>':'')+'</div>'+st+'</div>'}).join("");
+  return h+'</div>'}
+function weekCard(){var T=S.tt;if(!T.classes.length)return"";
+  var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div>',td=new Date().getDay();
+  ORDER.forEach(function(d){var l=T.classes.filter(function(c){return c.day===d}).sort(sortC);if(!l.length)return;
+    h+='<div class="card"><div class="dh'+(d===td?' now':'')+'">'+DAYS[d]+(d===td?' · วันนี้':'')+'</div>'+l.map(function(c){
+      return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b>'+esc(c.subject)+'</b>'+(c.room?'<div class="muted">ห้อง '+esc(c.room)+'</div>':'')+'</div><button class="x" aria-label="ลบคาบนี้" onclick="ttDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
+  return h+'<button class="danger" style="width:100%" onclick="ttClear()">ลบตารางทั้งหมด</button>'}
+function notiCard(){var T=S.tt,ok=nfGranted(),custom=LEADS.indexOf(T.lead)<0;
+  var h='<div class="sec"><h2>แจ้งเตือนก่อนเรียน</h2></div><div class="card"><div class="fxb" style="margin-top:0"><span><b>เตือนเมื่อใกล้ถึงคาบเรียน</b><div class="muted">'+(T.on&&ok?'เปิดอยู่':T.on?'ต้องอนุญาตการแจ้งเตือนของเครื่องก่อน':'ปิดอยู่')+'</div></span><button class="'+(T.on&&ok?'on':'')+'" onclick="ttToggle()">'+(T.on&&ok?'เปิด':'ปิด')+'</button></div>';
+  h+='<div class="muted" style="margin:14px 0 8px">เตือนก่อนเริ่มเรียนกี่นาที</div><div class="chips" style="flex-wrap:wrap">'+LEADS.map(function(m){return '<button class="'+(T.lead===m?'on':'')+'" onclick="ttLead('+m+')">'+m+' นาที</button>'}).join("")+'</div>';
+  h+='<div class="row" style="margin:10px 0 0;align-items:center"><input id="ttl" type="number" inputmode="numeric" min="1" max="180" placeholder="กำหนดเอง (นาที)" value="'+(custom?T.lead:'')+'"><button style="flex:none;max-width:90px" onclick="ttLead(document.getElementById(\'ttl\').value)">ตกลง</button></div>';
+  return h+'<div class="muted" style="margin-top:10px">ตอนนี้ตั้งไว้ ก่อนเรียน '+T.lead+' นาที</div></div>'}
+function manualCard(){return '<details class="card"><summary><b>เพิ่มคาบเรียนเอง</b></summary><div style="margin-top:10px"><select id="mdy">'+ORDER.map(function(d){return '<option value="'+d+'">วัน'+DAYS[d]+'</option>'}).join("")+'</select><div class="row" style="margin-top:8px"><input id="mst" type="time" value="08:30"><input id="men" type="time" value="09:20"></div><input id="msb" maxlength="40" placeholder="ชื่อวิชา" style="margin-bottom:8px"><input id="mrm" maxlength="20" placeholder="ห้องเรียน (ไม่บังคับ)" style="margin-bottom:8px"><div class="err">'+esc(ttErr)+'</div><button style="width:100%" onclick="ttAdd()">เพิ่มคาบเรียน</button></div></details>'}
+function keyCard(){var T=S.tt;return '<details class="card"'+(T.key?'':' open')+'><summary><b>ตั้งค่า AI อ่านตาราง</b> <span class="muted">'+(T.key?'· ใส่คีย์แล้ว':'· ต้องใส่คีย์ก่อนใช้')+'</span></summary><div style="margin-top:10px" class="muted">AI ใช้ Google Gemini (มีแพ็กเกจฟรี) สร้างคีย์ที่ aistudio.google.com/apikey แล้ววางที่นี่ครั้งเดียว คีย์เก็บในเครื่องนี้เท่านั้น รูปตารางจะถูกส่งไปให้ Google อ่านเฉพาะตอนกดอัปโหลด</div><input id="tk" type="password" autocomplete="off" placeholder="วาง API key" value="'+esc(T.key)+'" style="margin:10px 0 8px"><input id="tmd" placeholder="ชื่อโมเดล (เว้นว่าง = อัตโนมัติ)" value="'+esc(T.model)+'" style="margin-bottom:8px"><div class="row"><button onclick="ttSaveKey()">บันทึก</button>'+(T.key?'<button class="ghost" onclick="ttRmKey()">ลบคีย์</button>':'')+'</div></details>'}
+function draftHtml(){var d=ttDraft,h=hd("ตรวจตารางที่ AI อ่านได้");
+  h+='<div class="card"><b>AI พบ '+d.length+' คาบเรียน</b><div class="muted" style="margin-top:4px">ตรวจชื่อวิชาและเวลาให้ถูกต้อง ลบคาบที่ผิดออกได้ก่อนบันทึก</div></div>';
+  ORDER.forEach(function(k){var l=d.filter(function(c){return c.day===k}).sort(sortC);if(!l.length)return;
+    h+='<div class="card"><div class="dh">'+DAYS[k]+'</div>'+l.map(function(c){return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b>'+esc(c.subject)+'</b>'+(c.room?'<div class="muted">ห้อง '+esc(c.room)+'</div>':'')+'</div><button class="x" aria-label="ลบ" onclick="ttDraftDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
+  return h+'<div class="row" style="margin-top:14px"><button class="ghost" onclick="ttDraft=null;render()">ยกเลิก</button><button onclick="ttUse()"'+(d.length?'':' disabled')+'>ใช้ตารางนี้</button></div>'}
+window.ttView=function(){
+  if(ttDraft)return draftHtml();
+  var h=hd("ตารางเรียน")+todayCard();
+  h+='<div class="sec"><h2>เมนู</h2></div><label class="ttm'+(ttBusy?' busy':'')+'"><span class="num">1</span><div class="t"><b>'+(ttBusy?'AI กำลังอ่านตาราง...':'อัปโหลดตารางเรียน')+'</b><div class="muted">'+(ttBusy?'รอสักครู่ ประมาณ 10-30 วินาที':'ถ่ายรูปหรือเลือกรูปตารางเรียน แล้วให้ AI วิเคราะห์ว่าเรียนอะไรบ้าง')+'</div></div><span class="chev">›</span><input type="file" accept="image/*" hidden onchange="ttPick(this)"'+(ttBusy?' disabled':'')+'></label>';
+  if(ttMsg)h+='<div class="card ttmsg">'+esc(ttMsg)+'</div>';
+  return h+notiCard()+weekCard()+'<div class="sec"><h2>ตั้งค่าเพิ่มเติม</h2></div>'+manualCard()+keyCard()};
+
+/* ---------- การทำงาน ---------- */
+function nid(){return Date.now()*100+Math.floor(Math.random()*100)}
+window.ttDel=function(id){S.tt.classes=S.tt.classes.filter(function(c){return c.id!==id});save();render()};
+window.ttClear=function(){if(!confirm("ลบตารางเรียนทั้งหมดใช่ไหม"))return;S.tt.classes=[];S.ttl={};save();render()};
+window.ttDraftDel=function(id){ttDraft=ttDraft.filter(function(c){return c.id!==id});render()};
+window.ttUse=function(){S.tt.classes=ttDraft.slice();ttDraft=null;ttMsg="บันทึกตารางเรียนแล้ว";S.ttl={};save();render();
+  if(!S.tt.on)toast("บันทึกแล้ว เลื่อนลงไปเปิดแจ้งเตือนก่อนเรียนได้")};
+window.ttLead=function(v){v=Math.round(+v);if(!(v>=1&&v<=180)){toast("ใส่เวลา 1 ถึง 180 นาที");return}S.tt.lead=v;save();render()};
+window.ttToggle=function(){var T=S.tt;
+  if(T.on&&nfGranted()){T.on=false;save();render();return}
+  if(!nfSupported()){toast("เครื่องนี้ยังไม่รองรับการแจ้งเตือน");return}
+  Notification.requestPermission().then(function(p){
+    if(p!=="granted"){T.on=false;save();render();toast("ยังไม่ได้อนุญาตการแจ้งเตือน");return}
+    T.on=true;save();render();
+    notify("เปิดแจ้งเตือนก่อนเรียนแล้ว","จะเตือนก่อนเริ่มเรียน "+T.lead+" นาที","tttest");
+    if(typeof pushReady==="function"&&pushReady())pushRegister().then(ttPushSync).catch(function(){})})};
+window.ttAdd=function(){var g=function(i){return document.getElementById(i).value.trim()},s=g("mst"),e=g("men"),n=g("msb");
+  if(!n){ttErr="ใส่ชื่อวิชาก่อน";render();return}
+  if(!s||!e||toMin(e)<=toMin(s)){ttErr="เวลาเลิกต้องหลังเวลาเริ่ม";render();return}
+  S.tt.classes.push({id:nid(),day:+document.getElementById("mdy").value,start:s,end:e,subject:n.slice(0,40),room:g("mrm").slice(0,20)});ttErr="";save();render()};
+window.ttSaveKey=function(){S.tt.key=document.getElementById("tk").value.trim();S.tt.model=document.getElementById("tmd").value.trim();save();render();toast("บันทึกการตั้งค่า AI แล้ว")};
+window.ttRmKey=function(){S.tt.key="";save();render()};
+
+/* ---------- AI อ่านรูปตาราง ---------- */
+var PROMPT="You are reading a Thai school or university timetable image. Extract every class period as a JSON array. Each item: {\"day\":0-6 (0=Sunday,1=Monday,2=Tuesday,3=Wednesday,4=Thursday,5=Friday,6=Saturday; Thai short forms: อา.=0 จ.=1 อ.=2 พ.=3 พฤ.=4 ศ.=5 ส.=6),\"start\":\"HH:MM\" in 24-hour time,\"end\":\"HH:MM\" in 24-hour time,\"subject\":\"subject name exactly as written, keep Thai\",\"room\":\"room if shown, else empty string\"}. If the table shows period numbers and a separate row or column of times, convert periods to real times. Merge cells that span several consecutive periods into one item. Skip breaks, lunch and empty cells. Reply with only the JSON array, nothing else.";
+function shrink(file){return new Promise(function(ok,no){var fr=new FileReader();fr.onerror=no;fr.onload=function(){var im=new Image();im.onerror=no;im.onload=function(){
+  var m=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);
+  var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85).split(",")[1])};im.src=fr.result};fr.readAsDataURL(file)})}
+function callAI(b64){var T=S.tt,list=[T.model].concat(MODELS).filter(function(m,i,a){return m&&a.indexOf(m)===i}),last="";
+  var body=JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{responseMimeType:"application/json"}});
+  function tryM(i){if(i>=list.length)return Promise.reject(new Error(last||"AI ไม่ตอบกลับ ลองใหม่อีกครั้ง"));
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+list[i]+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":T.key},body:body}).then(function(r){
+      if(r.ok)return r.json();
+      if(r.status===429){throw new Error("โควตาฟรีของ AI เต็มชั่วคราว ลองใหม่ภายหลัง")}
+      return r.json().catch(function(){return{}}).then(function(j){var m=(j.error&&j.error.message)||"";
+        if(r.status===400&&/api key/i.test(m))throw new Error("API key ไม่ถูกต้อง ตรวจคีย์ในหัวข้อตั้งค่า AI อ่านตาราง");
+        if(r.status===403)throw new Error("คีย์นี้ใช้ไม่ได้หรือยังไม่เปิดสิทธิ์ ลองสร้างคีย์ใหม่");
+        last="AI ตอบกลับผิดพลาด ("+r.status+")";return tryM(i+1)})
+    }).then(function(j){if(!j||!j.candidates)return j;return j},function(e){if(e instanceof TypeError){throw new Error("เชื่อมต่อ AI ไม่ได้ ตรวจอินเทอร์เน็ต")}throw e})}
+  return tryM(0)}
+function parse(j){var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||""}).join("").replace(/```json|```/g,"").trim(),a;
+  try{a=JSON.parse(t)}catch(e){var m=t.match(/\[[\s\S]*\]/);try{a=m?JSON.parse(m[0]):null}catch(e2){a=null}}
+  if(a&&!Array.isArray(a))a=a.classes||a.items||null;if(!Array.isArray(a))return[];
+  var fix=function(s){var m=String(s||"").match(/(\d{1,2})[:.](\d{2})/);if(!m||+m[1]>23||+m[2]>59)return null;return p2(+m[1])+":"+m[2]};
+  return a.map(function(c,i){var d=Math.round(+c.day),s=fix(c.start),e=fix(c.end),n=String(c.subject||"").trim();
+    if(!(d>=0&&d<=6)||!s||!e||!n||toMin(e)<=toMin(s))return null;
+    return{id:nid()+i,day:d,start:s,end:e,subject:n.slice(0,40),room:String(c.room||"").trim().slice(0,20)}}).filter(Boolean).sort(sortC)}
+window.ttPick=function(inp){var f=inp.files&&inp.files[0];if(!f)return;
+  if(!S.tt.key){ttMsg="ต้องใส่ API key ของ AI ก่อน เลื่อนลงไปที่หัวข้อตั้งค่า AI อ่านตาราง";inp.value="";render();return}
+  ttBusy=true;ttMsg="";render();
+  shrink(f).then(callAI).then(function(j){var l=parse(j);ttBusy=false;
+    if(!l.length){ttMsg="AI อ่านตารางไม่ได้ ลองถ่ายรูปให้ชัดและตรงขึ้น หรือเพิ่มคาบเองก็ได้";render();return}
+    ttDraft=l;render();window.scrollTo(0,0)}).catch(function(e){ttBusy=false;ttMsg=(e&&e.message)||"อ่านตารางไม่สำเร็จ ลองใหม่อีกครั้ง";render()})};
+
+/* ---------- แจ้งเตือนใกล้เรียน (ตอนเปิดแอปอยู่) ---------- */
+function ttCheck(){var T=S.tt;if(!T.on||!nfGranted()||!T.classes.length)return;
+  var today=ymd(new Date()),n=nowMin(),fired=false;
+  Object.keys(S.ttl).forEach(function(k){if(k.split("|")[1]!==today){delete S.ttl[k];fired=true}});
+  todayList().forEach(function(c){var st=toMin(c.start),key=c.id+"|"+today;
+    if(n<st-T.lead||n>=st||S.ttl[key])return;
+    S.ttl[key]=1;fired=true;var left=st-n;
+    notify("ใกล้ถึงเวลาเรียนแล้ว",c.subject+" เริ่ม "+c.start+(c.room?" · ห้อง "+c.room:"")+" (อีก "+left+" นาที)","tt"+c.id)});
+  if(fired)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+setInterval(ttCheck,20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)ttCheck()});
+setInterval(function(){var a=document.activeElement,t=a&&a.tagName;if(document.hidden||t==="INPUT"||t==="SELECT"||ttDraft||ttBusy)return;if(view==="home"||view==="tt")render()},60000);
+
+/* ---------- แจ้งเตือนตอนปิดแอป: ส่งตารางขึ้น Firestore ให้เซิร์ฟเวอร์ ---------- */
+var _tpt;
+window.ttPushSync=function(){if(typeof pushReady!=="function"||!pushReady()||!S.pt)return;var T=S.tt;
+  return fbInit().then(function(db){var u=firebase.auth().currentUser.uid;
+    return db.collection("push").doc(u).set({token:S.pt,tokens:firebase.firestore.FieldValue.arrayUnion(S.pt),tz:-new Date().getTimezoneOffset(),
+      tt:{on:!!(T.on&&nfGranted()),lead:+T.lead,classes:T.classes.map(function(c){return{id:String(c.id),d:c.day,s:c.start,n:c.subject,r:c.room||""}})},ts:Date.now()},{merge:true})}).catch(function(){})};
+var _s4=window.save;window.save=function(){_s4();clearTimeout(_tpt);_tpt=setTimeout(window.ttPushSync,5000)};
+setTimeout(function(){ttCheck();window.ttPushSync()},3000);
+
+/* ---------- สไตล์ ---------- */
+var css=`
+.hero.tt{min-height:0;padding:24px 22px 20px}
+.hero.tt .tk{font-size:17px;font-weight:600;opacity:.9;letter-spacing:.2px}
+.hero.tt .tv{font-size:38px;font-weight:700;line-height:1.15;margin-top:10px}
+.hero.tt .tv small{font-size:17px;font-weight:600;opacity:.85}
+.hero.tt .tn{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.18);font-size:16px}
+.hero.tt .tn span{min-width:0;overflow-wrap:anywhere}.hero.tt .tn b{flex:none;font-size:18px}
+.mini{display:flex;flex-direction:column;justify-content:space-between;padding:20px 18px;min-height:140px}
+.mini .hh{display:block;font-size:17px;font-weight:600;line-height:1.35}
+.mini .n{margin:0;font-size:48px;line-height:1;display:flex;align-items:baseline;gap:6px}
+.mini .n small{font-size:16px;font-weight:600;opacity:.7}
+.trow{display:flex;align-items:center;gap:12px;padding:8px 0}.trow+.trow{border-top:1px solid var(--line)}
+.trow.past{opacity:.5}
+.trow .tm{width:56px;flex:none;text-align:center;line-height:1.25}.trow .tm b{display:block;font-size:17px}.trow .tm span{font-size:14px;color:var(--muted)}
+.bd{flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:12px;background:var(--chip);color:var(--text)}
+.bd.on{background:var(--pur);color:#fff}.bd.dn{background:transparent;color:var(--muted)}
+.dh{font-weight:700;margin-bottom:2px}.dh.now{color:var(--pur)}
+.ttm{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;cursor:pointer}
+.ttm.busy{opacity:.6;pointer-events:none}
+.ttm .num{width:40px;height:40px;border-radius:50%;background:var(--pur);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+.ttm .t{flex:1;min-width:0}.ttm .chev{font-size:28px;color:var(--muted);flex:none}
+.ttmsg{color:var(--text);font-size:16px}
+details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}
+`;
+var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+render();
+})();

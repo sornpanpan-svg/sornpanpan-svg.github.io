@@ -59,7 +59,7 @@ window.setAcc=function(c){S.mode="";S.accent=c;applyTheme();save();render()};
 S.acc=S.acc||null;var accMsg="",_bt;
 function accEmail(v){v=String(v).trim().toLowerCase();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return v;var p=v.replace(/[\s-]/g,"");return /^\+?\d{9,15}$/.test(p)?p.replace("+","")+"@phone.sornpan.app":null}
 function accErr(e){var c=e&&e.code||"";return c==="auth/email-already-in-use"||c==="auth/credential-already-in-use"?"บัญชีนี้มีอยู่แล้ว กด เข้าสู่ระบบ แทน":c==="auth/wrong-password"||c==="auth/invalid-credential"||c==="auth/user-not-found"?"อีเมล/เบอร์หรือรหัสผ่านไม่ถูกต้อง":c==="auth/weak-password"?"รหัสผ่านสั้นเกินไป":c==="auth/operation-not-allowed"?"ต้องเปิด Email/Password ที่ Firebase > Authentication ก่อน":c==="permission-denied"?"ต้องเพิ่มกฎ backups ใน Firestore":"ทำรายการไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"}
-function bkData(){var o=JSON.parse(JSON.stringify(S));delete o.bg;(o.tasks||[]).forEach(function(t){delete t.img});return JSON.stringify(o)}
+function bkData(){var o=JSON.parse(JSON.stringify(S));delete o.bg;if(o.tt)delete o.tt.key;(o.tasks||[]).forEach(function(t){delete t.img});return JSON.stringify(o)}
 function backup(){if(!S.acc)return Promise.resolve();return fbInit().then(function(db){var u=firebase.auth().currentUser,d=bkData();if(d.length>900000)throw{code:"big"};return db.collection("backups").doc(u.uid).set({data:d,ts:Date.now()})})}
 var _sv2=window.save;window.save=function(){_sv2();if(S.acc){clearTimeout(_bt);_bt=setTimeout(function(){backup().catch(function(){})},8000)}};
 function accDo(mode){var id=document.getElementById("ai").value,pw=document.getElementById("ap").value,em=accEmail(id);
