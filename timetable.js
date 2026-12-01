@@ -14,6 +14,7 @@ function p2(n){return String(n).padStart(2,"0")}
 function nowMin(){var d=new Date();return d.getHours()*60+d.getMinutes()}
 function sortC(a,b){return a.day-b.day||toMin(a.start)-toMin(b.start)}
 function todayList(){var d=new Date().getDay();return S.tt.classes.filter(function(c){return c.day===d}).sort(sortC)}
+function sub(c){var a=[];if(c.code)a.push(esc(c.code));if(c.room)a.push("ห้อง "+esc(c.room));return a.length?'<div class="muted">'+a.join(" · ")+'</div>':""}
 function rng(c){return c.start+" – "+c.end}
 function nextClass(){var n=nowMin();return todayList().filter(function(c){return toMin(c.start)>n&&toMin(c.end)>n})[0]||null}
 function curClass(){var n=nowMin();return todayList().filter(function(c){return toMin(c.start)<=n&&n<toMin(c.end)})[0]||null}
@@ -39,13 +40,13 @@ function todayCard(){var T=S.tt,l=todayList(),n=new Date(),c=curClass(),x=nextCl
   if(!l.length)return h+'<h2 style="margin-top:4px">วันนี้ไม่มีคาบเรียน</h2></div>';
   h+='<h2 style="margin:4px 0 4px">วันนี้เรียน '+l.length+' คาบ</h2><div class="muted" style="margin-bottom:10px">'+esc(summary())+'</div>';
   h+=l.map(function(k){var st=k===c?'<span class="bd on">กำลังเรียน</span>':k===x?'<span class="bd">ถัดไป</span>':toMin(k.end)<=nowMin()?'<span class="bd dn">จบแล้ว</span>':'';
-    return '<div class="trow'+(toMin(k.end)<=nowMin()?' past':'')+'"><div class="tm"><b>'+k.start+'</b><span>'+k.end+'</span></div><div class="t"><b>'+esc(k.subject)+'</b>'+(k.room?'<div class="muted">ห้อง '+esc(k.room)+'</div>':'')+'</div>'+st+'</div>'}).join("");
+    return '<div class="trow'+(toMin(k.end)<=nowMin()?' past':'')+'"><div class="tm"><b>'+k.start+'</b><span>'+k.end+'</span></div><div class="t"><b>'+esc(k.subject)+'</b>'+sub(k)+'</div>'+st+'</div>'}).join("");
   return h+'</div>'}
 function weekCard(){var T=S.tt;if(!T.classes.length)return"";
   var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div>',td=new Date().getDay();
   ORDER.forEach(function(d){var l=T.classes.filter(function(c){return c.day===d}).sort(sortC);if(!l.length)return;
     h+='<div class="card"><div class="dh'+(d===td?' now':'')+'">'+DAYS[d]+(d===td?' · วันนี้':'')+'</div>'+l.map(function(c){
-      return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b>'+esc(c.subject)+'</b>'+(c.room?'<div class="muted">ห้อง '+esc(c.room)+'</div>':'')+'</div><button class="x" aria-label="ลบคาบนี้" onclick="ttDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
+      return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b onclick="ttRen(\'w\','+c.id+')" style="cursor:pointer">'+esc(c.subject)+' ✎</b>'+sub(c)+'</div><button class="x" aria-label="ลบคาบนี้" onclick="ttDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
   return h+'<button class="danger" style="width:100%" onclick="ttClear()">ลบตารางทั้งหมด</button>'}
 function notiCard(){var T=S.tt,ok=nfGranted(),custom=LEADS.indexOf(T.lead)<0;
   var h='<div class="sec"><h2>แจ้งเตือนก่อนเรียน</h2></div><div class="card"><div class="fxb" style="margin-top:0"><span><b>เตือนเมื่อใกล้ถึงคาบเรียน</b><div class="muted">'+(T.on&&ok?'เปิดอยู่':T.on?'ต้องอนุญาตการแจ้งเตือนของเครื่องก่อน':'ปิดอยู่')+'</div></span><button class="'+(T.on&&ok?'on':'')+'" onclick="ttToggle()">'+(T.on&&ok?'เปิด':'ปิด')+'</button></div>';
@@ -57,7 +58,7 @@ function keyCard(){if(TT_PROXY)return"";var T=S.tt;return '<details class="card"
 function draftHtml(){var d=ttDraft,h=hd("ตรวจตารางที่ AI อ่านได้");
   h+='<div class="card"><b>AI พบ '+d.length+' คาบเรียน</b><div class="muted" style="margin-top:4px">ตรวจชื่อวิชาและเวลาให้ถูกต้อง ลบคาบที่ผิดออกได้ก่อนบันทึก</div></div>';
   ORDER.forEach(function(k){var l=d.filter(function(c){return c.day===k}).sort(sortC);if(!l.length)return;
-    h+='<div class="card"><div class="dh">'+DAYS[k]+'</div>'+l.map(function(c){return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b>'+esc(c.subject)+'</b>'+(c.room?'<div class="muted">ห้อง '+esc(c.room)+'</div>':'')+'</div><button class="x" aria-label="ลบ" onclick="ttDraftDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
+    h+='<div class="card"><div class="dh">'+DAYS[k]+'</div>'+l.map(function(c){return '<div class="trow"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b onclick="ttRen(\'d\','+c.id+')" style="cursor:pointer">'+esc(c.subject)+' ✎</b>'+sub(c)+'</div><button class="x" aria-label="ลบ" onclick="ttDraftDel('+c.id+')">✕</button></div>'}).join("")+'</div>'});
   return h+'<div class="row" style="margin-top:14px"><button class="ghost" onclick="ttDraft=null;render()">ยกเลิก</button><button onclick="ttUse()"'+(d.length?'':' disabled')+'>ใช้ตารางนี้</button></div>'}
 window.ttView=function(){
   if(ttDraft)return draftHtml();
@@ -70,6 +71,8 @@ window.ttView=function(){
 function nid(){return Date.now()*100+Math.floor(Math.random()*100)}
 window.ttDel=function(id){S.tt.classes=S.tt.classes.filter(function(c){return c.id!==id});save();render()};
 window.ttClear=function(){if(!confirm("ลบตารางเรียนทั้งหมดใช่ไหม"))return;S.tt.classes=[];S.ttl={};save();render()};
+window.ttRen=function(w,id){var l=w==="d"?ttDraft:S.tt.classes,c=l.filter(function(x){return x.id===id})[0];if(!c)return;
+  var n=prompt("แก้ชื่อวิชา",c.subject);if(n===null)return;n=n.trim().slice(0,60);if(!n)return;c.subject=n;if(w!=="d")save();render()};
 window.ttDraftDel=function(id){ttDraft=ttDraft.filter(function(c){return c.id!==id});render()};
 window.ttUse=function(){S.tt.classes=ttDraft.slice();ttDraft=null;ttMsg="บันทึกตารางเรียนแล้ว";S.ttl={};save();render();
   if(!S.tt.on)toast("บันทึกแล้ว เลื่อนลงไปเปิดแจ้งเตือนก่อนเรียนได้")};
@@ -90,7 +93,7 @@ window.ttSaveKey=function(){S.tt.key=document.getElementById("tk").value.trim();
 window.ttRmKey=function(){S.tt.key="";save();render()};
 
 /* ---------- AI อ่านรูปตาราง ---------- */
-var PROMPT="You are reading a Thai school or university timetable image. Extract every class period as a JSON array. Each item: {\"day\":0-6 (0=Sunday,1=Monday,2=Tuesday,3=Wednesday,4=Thursday,5=Friday,6=Saturday; Thai short forms: อา.=0 จ.=1 อ.=2 พ.=3 พฤ.=4 ศ.=5 ส.=6),\"start\":\"HH:MM\" in 24-hour time,\"end\":\"HH:MM\" in 24-hour time,\"subject\":\"subject name exactly as written, keep Thai\",\"room\":\"room if shown, else empty string\"}. If the table shows period numbers and a separate row or column of times, convert periods to real times. Merge cells that span several consecutive periods into one item. Skip breaks, lunch and empty cells. Reply with only the JSON array, nothing else.";
+var PROMPT="You are reading a Thai school or university timetable image. Extract every class period as a JSON array. Each item: {\"day\":0-6 (0=Sunday,1=Monday,2=Tuesday,3=Wednesday,4=Thursday,5=Friday,6=Saturday; Thai short forms: อา.=0 จ.=1 อ.=2 พ.=3 พฤ.=4 ศ.=5 ส.=6),\"start\":\"HH:MM\" in 24-hour time,\"end\":\"HH:MM\" in 24-hour time,\"subject\":\"the NAME of the subject in Thai exactly as written (for example คณิตศาสตร์, ภาษาอังกฤษ). Do NOT put the course code here\",\"code\":\"course code such as 20000-1402 if shown, else empty string\",\"room\":\"room if shown, else empty string\"}. Each cell usually has a course code, a subject name and a room: use the name for subject, the code for code. If the name is not in the cell but the image has a separate list or legend that maps course codes to names, use that list to fill subject. Only if no name exists anywhere in the image, put the code in subject. If the table shows period numbers and a separate row or column of times, convert periods to real times. Merge cells that span several consecutive periods into one item. Skip breaks, lunch and empty cells. Reply with only the JSON array, nothing else.";
 function shrink(file){return new Promise(function(ok,no){var fr=new FileReader();fr.onerror=no;fr.onload=function(){var im=new Image();im.onerror=no;im.onload=function(){
   var m=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);
   var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85).split(",")[1])};im.src=fr.result};fr.readAsDataURL(file)})}
@@ -115,9 +118,9 @@ function parse(j){var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).ma
   try{a=JSON.parse(t)}catch(e){var m=t.match(/\[[\s\S]*\]/);try{a=m?JSON.parse(m[0]):null}catch(e2){a=null}}
   if(a&&!Array.isArray(a))a=a.classes||a.items||null;if(!Array.isArray(a))return[];
   var fix=function(s){var m=String(s||"").match(/(\d{1,2})[:.](\d{2})/);if(!m||+m[1]>23||+m[2]>59)return null;return p2(+m[1])+":"+m[2]};
-  return a.map(function(c,i){var d=Math.round(+c.day),s=fix(c.start),e=fix(c.end),n=String(c.subject||"").trim();
+  return a.map(function(c,i){var d=Math.round(+c.day),s=fix(c.start),e=fix(c.end),n=String(c.subject||"").trim(),cd=String(c.code||"").trim();if(!n)n=cd;
     if(!(d>=0&&d<=6)||!s||!e||!n||toMin(e)<=toMin(s))return null;
-    return{id:nid()+i,day:d,start:s,end:e,subject:n.slice(0,40),room:String(c.room||"").trim().slice(0,20)}}).filter(Boolean).sort(sortC)}
+    return{id:nid()+i,day:d,start:s,end:e,subject:n.slice(0,60),code:cd===n?"":cd.slice(0,20),room:String(c.room||"").trim().slice(0,20)}}).filter(Boolean).sort(sortC)}
 window.ttPick=function(inp){var f=inp.files&&inp.files[0];if(!f)return;
   if(!S.tt.key&&!TT_PROXY){ttMsg="ต้องใส่ API key ของ AI ก่อน เลื่อนลงไปที่หัวข้อตั้งค่า AI อ่านตาราง";inp.value="";render();return}
   ttBusy=true;ttMsg="";render();
