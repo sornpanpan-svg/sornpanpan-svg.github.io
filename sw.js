@@ -1,7 +1,7 @@
 /* เปลี่ยนเลขเวอร์ชันนี้ทุกครั้งที่อัปไฟล์ใหม่ เพื่อให้เครื่องผู้ใช้รู้ว่ามีอัปเดต */
-var VERSION = "1.3.1";
+var VERSION = "1.4.0";
 var CACHE = "homework-" + VERSION;
-var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "extras.js", "extras-push.js", "extras2.js", "extras3.js"];
+var FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "extras.js", "extras-push.js", "extras2.js", "extras3.js", "extras4.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
