@@ -223,7 +223,7 @@ function showLock(){var L=document.getElementById("lock");L.hidden=false;
 function unlock(){var v=document.getElementById("lp").value;if(hash(v)===S.pw){document.getElementById("lock").hidden=true;document.getElementById("lock").innerHTML=""}else{document.getElementById("le").textContent="รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง";document.getElementById("lp").value=""}}
 
 /* ===== ระบบอัปเดตอัตโนมัติ (PWA) ===== */
-var APP_VERSION="1.1.0",swReg=null,reloading=false;
+var APP_VERSION="1.2.0",swReg=null,reloading=false;
 function showUpd(){document.getElementById("upd").hidden=false}
 function setUpdMsg(t){var m=document.getElementById("updmsg");if(m)m.textContent=t}
 function applyUpdate(){if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}else{location.reload()}}
@@ -249,5 +249,6 @@ applyTheme();render();if(S.pw)showLock();
 </script>
 <script src="extras.js"></script>
   <script src="extras-push.js"></script>
+  <script src="extras2.js"></script>
 </body>
 </html>
