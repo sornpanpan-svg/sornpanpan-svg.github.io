@@ -157,7 +157,7 @@ chatStop();
 var UNR={},wStart=Date.now()-3000,wOn=0;
 function x2watch(){if(wOn||!FB.apiKey||!S.code)return;wOn=1;
   fbInit().then(function(db){var me=firebase.auth().currentUser.uid,q=db.collection("messages").where("uids","array-contains",me);
-    var on=function(snap){snap.docChanges().forEach(function(c){if(c.type!=="added")return;var x=c.doc.data();if(c.doc.metadata.hasPendingWrites||x.fromUid===me||x.type==="part"||(+x.ts||0)<=wStart)return;
+    var on=function(snap){snap.docChanges().forEach(function(c){if(c.type!=="added")return;var x=c.doc.data();if(c.doc.metadata.hasPendingWrites||x.fromUid===me||/^(part|read|theme)$/.test(x.type)||(+x.ts||0)<=wStart)return;
         if(view==="chat"&&vid===x.from&&!document.hidden)return;
         var f=S.friends.filter(function(q){return q.id===x.from})[0];UNR[x.from]=(UNR[x.from]||0)+1;
         notify("💬 "+(f?f.name:"เพื่อน"),x.type==="img"?"📷 ส่งรูปภาพ":x.type==="vid"?"🎬 ส่งวิดีโอ":x.type==="aud"?"🎤 ส่งข้อความเสียง":String(x.text||"").slice(0,80),"hwchat"+x.from)});
