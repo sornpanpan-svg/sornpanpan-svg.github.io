@@ -6,7 +6,7 @@ var MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"];
 S.tt=Object.assign({on:false,lead:10,classes:[],key:"",model:""},S.tt||{});S.ttl=S.ttl||{};
 /* ใส่ลิงก์ Cloudflare Worker ตรงนี้ (ดูวิธีใน worker.js) ถ้าใส่แล้วทุกเครื่องใช้ AI ได้เลยโดยไม่ต้องใส่คีย์ */
 var TT_PROXY="";
-var ttDraft=null,ttBusy=false,ttMsg="",ttErr="",ttEd=null,ttSrc="",ttTm=null;
+var ttDraft=null,ttBusy=false,ttMsg="",ttErr="",ttEd=null,ttSrc="",ttTm=null,ttImg="",ttFix=null,ttFixBusy=false;
 
 /* ---------- ตัวช่วย ---------- */
 function toMin(s){var p=String(s).split(":");return(+p[0])*60+(+p[1]||0)}
@@ -45,7 +45,7 @@ function todayCard(){var T=S.tt,l=todayList(),n=new Date(),c=curClass(),x=nextCl
 function rowHtml(c,w){var del=w==="d"?"ttDraftDel":"ttDel";
   return '<div class="swr"><button class="swd l" aria-label="ลบคาบนี้" onclick="'+del+'('+c.id+')">ลบ</button><button class="swd r" aria-label="ลบคาบนี้" onclick="'+del+'('+c.id+')">ลบ</button><div class="trow swi"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b>'+esc(c.subject)+'</b>'+sub(c)+'</div><button class="ghost ed" onclick="ttEdit(\''+w+'\','+c.id+')">แก้ไข</button></div></div>'}
 function weekCard(){var T=S.tt;if(!T.classes.length)return"";
-  var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div><div class="muted" style="margin:-4px 0 10px">เลื่อนวิชาไปทางซ้ายหรือขวาเพื่อลบ</div><button class="ghost" style="width:100%;margin-bottom:10px" onclick="ttTimeOpen(\'w\')">⏰ แก้ไขเวลาเรียน</button>',td=new Date().getDay();
+  var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div><div class="muted" style="margin:-4px 0 10px">เลื่อนวิชาไปทางซ้ายหรือขวาเพื่อลบ</div><button class="ghost" style="width:100%;margin-bottom:10px" onclick="ttFixOpen(\'w\')">⏰ แก้ไขเวลาเรียน (ให้ AI ตรวจ)</button>',td=new Date().getDay();
   ORDER.forEach(function(d){var l=T.classes.filter(function(c){return c.day===d}).sort(sortC);if(!l.length)return;
     h+='<div class="card"><div class="dh'+(d===td?' now':'')+'">'+DAYS[d]+(d===td?' · วันนี้':'')+'</div>'+l.map(function(c){return rowHtml(c,"w")}).join("")+'</div>'});
   return h+'<button class="danger" style="width:100%" onclick="ttClear()">ลบตารางทั้งหมด</button>'}
@@ -66,9 +66,11 @@ function draftHtml(){var d=ttDraft,sh=ttSrc==="share",h=hd(sh?"ตาราง�
   h+='<div class="card"><b>'+(sh?'พบ ':'AI พบ ')+d.length+' คาบเรียน</b><div class="muted" style="margin-top:4px">'+(sh?'ตรวจดูตารางของเพื่อน แก้ไขหรือเลื่อนลบคาบที่ไม่ต้องการได้ก่อนบันทึก':'ตรวจชื่อวิชาและเวลาให้ถูกต้อง แก้ไขหรือเลื่อนลบคาบที่ผิดได้ก่อนบันทึก')+'</div></div>';
   ORDER.forEach(function(k){var l=d.filter(function(c){return c.day===k}).sort(sortC);if(!l.length)return;
     h+='<div class="card"><div class="dh">'+DAYS[k]+'</div>'+l.map(function(c){return rowHtml(c,"d")}).join("")+'</div>'});
-  h+='<button class="ghost" style="width:100%;margin-top:6px" onclick="ttTimeOpen(\'d\')">⏰ แก้ไขเวลาเรียน</button>';
+  h+='<button class="ghost" style="width:100%;margin-top:6px" onclick="ttFixOpen(\'d\')">⏰ แก้ไขเวลาเรียน (ให้ AI ตรวจ)</button>';
   return h+'<div class="row" style="margin-top:14px"><button class="ghost" onclick="ttDraft=null;ttSrc=\'\';render()">ยกเลิก</button><button onclick="ttUse()"'+(d.length?'':' disabled')+'>ใช้ตารางนี้</button></div>'}
 window.ttView=function(){
+  if(ttFixBusy)return hd("แก้ไขเวลาเรียน")+'<div class="card ttmsg"><b>AI กำลังตรวจเวลาเรียนจากรูปตาราง...</b><div class="muted" style="margin-top:4px">รอสักครู่ ประมาณ 10-30 วินาที</div></div>';
+  if(ttFix)return fixHtml();
   if(ttTm)return timeHtml();
   if(ttEd)return editHtml();
   if(ttDraft)return draftHtml();
@@ -115,6 +117,44 @@ window.ttTimeSave=function(){var E=ttTm,bad="";
   var l=tmList(E.w),ch=0;
   l.forEach(function(c){E.slots.some(function(sl){if(c.start===sl.os&&c.end===sl.oe){if(sl.ns!==sl.os||sl.ne!==sl.oe){c.start=sl.ns;c.end=sl.ne;ch++}return true}return false})});
   ttTm=null;ttErr="";if(E.w!=="d"){S.ttl={};save()}render();toast(ch?"แก้ไขเวลาแล้ว "+ch+" คาบ":"ไม่มีการเปลี่ยนแปลง")};
+
+/* ---------- ให้ AI ตรวจเวลาเรียนให้ถูกต้องที่สุด ---------- */
+function fixPrompt(l){
+  var rows=l.map(function(c,i){return i+": day="+c.day+" ("+DAYS[c.day]+"), code="+(c.code||"-")+", subject="+c.subject+", room="+(c.room||"-")+", current="+c.start+"-"+c.end}).join("\n");
+  return "You are verifying the TIMES of classes in a Thai school or vocational college timetable image. The subjects, days and rooms below were already read and are correct; only the start and end times may be wrong. First read the time header row of the weekly grid very carefully and list every column with its exact start and end time (24-hour). Then, for each class, find its cell in the grid (the row of that day, matching the course code or room) and work out the exact start and end time from the columns the cell covers: a cell spanning several columns is ONE class from the first column's start to the last column's end. Do not guess; use only what is printed in the image. Classes:\n"+rows+
+  "\nReply with ONLY one JSON object: {\"columns\":[{\"start\":\"HH:MM\",\"end\":\"HH:MM\"}],\"times\":[{\"i\":0,\"start\":\"HH:MM\",\"end\":\"HH:MM\"}]} with one entry in times for every class index above.";
+}
+function parseFix(j,l){var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(function(p){return p.text||""}).join("").replace(/```json|```/g,"").trim(),a;
+  try{a=JSON.parse(t)}catch(e){var m=t.match(/\{[\s\S]*\}/);try{a=m?JSON.parse(m[0]):null}catch(e2){a=null}}
+  var arr=a&&(Array.isArray(a)?a:a.times);if(!Array.isArray(arr))return null;
+  var fix=function(x){var q=String(x||"").match(/(\d{1,2})[:.](\d{2})/);if(!q||+q[1]>23||+q[2]>59)return null;return p2(+q[1])+":"+q[2]};
+  var out=[];arr.forEach(function(r){var i=Math.round(+r.i),c=l[i],ns=fix(r.start),ne=fix(r.end);
+    if(!c||!ns||!ne||toMin(ne)<=toMin(ns))return;
+    if(ns!==c.start||ne!==c.end)out.push({c:c,ns:ns,ne:ne})});
+  return out}
+function runFix(w,b64){var l=tmList(w).slice().sort(sortC);
+  ttFixBusy=true;ttMsg="";render();window.scrollTo(0,0);
+  callAI(b64,fixPrompt(l)).then(function(j){var ch=parseFix(j,l);ttFixBusy=false;
+    if(ch===null){ttMsg="AI ตรวจเวลาไม่สำเร็จ ลองใหม่อีกครั้ง หรือถ่ายรูปให้ชัดขึ้น";render();return}
+    if(!ch.length){toast("AI ตรวจแล้ว เวลาเรียนถูกต้องตรงกับรูปทุกคาบ");render();return}
+    ttFix={w:w,items:ch};render();window.scrollTo(0,0)})
+  .catch(function(e){ttFixBusy=false;ttMsg=(e&&e.message)||"AI ตรวจเวลาไม่สำเร็จ ลองใหม่อีกครั้ง";render()})}
+window.ttFixOpen=function(w){var l=tmList(w);if(!l||!l.length){toast("ยังไม่มีคาบเรียน");return}
+  if(!S.tt.key&&!TT_PROXY){ttMsg="ต้องใส่ API key ของ AI ก่อน เลื่อนลงไปที่หัวข้อตั้งค่า AI อ่านตาราง";if(w==="d"){toast(ttMsg)}else render();return}
+  if(ttImg){runFix(w,ttImg);return}
+  var inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+  inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;
+    shrink(f).then(function(b){ttImg=b;runFix(w,b)}).catch(function(){toast("เปิดรูปไม่ได้ ลองรูปอื่น")})};
+  inp.click()};
+function fixHtml(){var E=ttFix;
+  var h='<div class="top"><button class="ib" aria-label="กลับ" onclick="ttFixCancel()" style="font-size:30px">‹</button><h1>AI ตรวจเวลาเรียนแล้ว</h1></div>';
+  h+='<div class="card"><b>พบ '+E.items.length+' คาบที่เวลาไม่ตรงกับรูป</b><div class="muted" style="margin-top:4px">ตรวจเวลาใหม่ที่ AI อ่านจากรูป แล้วกดใช้เวลาที่ถูกต้อง</div></div>';
+  E.items.forEach(function(x){h+='<div class="card"><div class="trow"><div class="t"><b>'+esc(x.c.subject)+'</b><div class="muted">'+DAYS[x.c.day]+(x.c.code?' · '+esc(x.c.code):'')+'</div></div></div><div class="fxb" style="margin-top:8px"><span class="muted" style="text-decoration:line-through">'+x.c.start+' – '+x.c.end+'</span><b>'+x.ns+' – '+x.ne+'</b></div></div>'});
+  return h+'<div class="row" style="margin-top:14px"><button class="ghost" onclick="ttFixCancel()">ยกเลิก</button><button onclick="ttFixApply()">ใช้เวลาที่ AI ตรวจ</button></div><button class="ghost" style="width:100%;margin-top:8px" onclick="ttFixManual()">แก้เวลาเอง</button>'}
+window.ttFixCancel=function(){ttFix=null;render()};
+window.ttFixManual=function(){var w=ttFix.w;ttFix=null;ttTimeOpen(w)};
+window.ttFixApply=function(){var E=ttFix;E.items.forEach(function(x){x.c.start=x.ns;x.c.end=x.ne});
+  ttFix=null;if(E.w!=="d"){S.ttl={};save()}render();toast("แก้ไขเวลาแล้ว "+E.items.length+" คาบ")};
 window.ttDraftDel=function(id){ttDraft=ttDraft.filter(function(c){return c.id!==id});render()};
 window.ttUse=function(){if(ttSrc==="share"&&S.tt.classes.length&&!confirm("คุณมีตารางเรียนอยู่แล้ว ต้องการแทนที่ด้วยตารางของเพื่อนไหม"))return;S.tt.classes=ttDraft.slice();ttDraft=null;ttSrc="";ttMsg="บันทึกตารางเรียนแล้ว";S.ttl={};save();render();
   if(!S.tt.on)toast("บันทึกแล้ว เลื่อนลงไปเปิดแจ้งเตือนก่อนเรียนได้")};
@@ -139,13 +179,13 @@ var PROMPT="You are reading a Thai vocational college or school timetable image.
 function shrink(file){return new Promise(function(ok,no){var fr=new FileReader();fr.onerror=no;fr.onload=function(){var im=new Image();im.onerror=no;im.onload=function(){
   var m=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);
   var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85).split(",")[1])};im.src=fr.result};fr.readAsDataURL(file)})}
-function callProxy(b64){
+function callProxy(b64,prm){
   return fbInit().then(function(){return firebase.auth().currentUser.getIdToken()}).then(function(tok){
-    return fetch(TT_PROXY,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({image:b64,prompt:PROMPT})})
+    return fetch(TT_PROXY,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({image:b64,prompt:prm||PROMPT})})
   }).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"AI ผิดพลาด ("+r.status+")");return j})},
     function(e){if(e instanceof TypeError)throw new Error("เชื่อมต่อ AI ไม่ได้ ตรวจอินเทอร์เน็ต");throw e})}
-function callAI(b64){if(TT_PROXY)return callProxy(b64);var T=S.tt,list=[T.model].concat(MODELS).filter(function(m,i,a){return m&&a.indexOf(m)===i}),last="";
-  var body=JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{responseMimeType:"application/json"}});
+function callAI(b64,prm){if(TT_PROXY)return callProxy(b64,prm);var T=S.tt,list=[T.model].concat(MODELS).filter(function(m,i,a){return m&&a.indexOf(m)===i}),last="";
+  var body=JSON.stringify({contents:[{parts:[{text:prm||PROMPT},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{responseMimeType:"application/json"}});
   function tryM(i){if(i>=list.length)return Promise.reject(new Error(last||"AI ไม่ตอบกลับ ลองใหม่อีกครั้ง"));
     return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+list[i]+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":T.key},body:body}).then(function(r){
       if(r.ok)return r.json();
@@ -168,7 +208,7 @@ function parse(j){var t=((((j.candidates||[])[0]||{}).content||{}).parts||[]).ma
 window.ttPick=function(inp){var f=inp.files&&inp.files[0];if(!f)return;
   if(!S.tt.key&&!TT_PROXY){ttMsg="ต้องใส่ API key ของ AI ก่อน เลื่อนลงไปที่หัวข้อตั้งค่า AI อ่านตาราง";inp.value="";render();return}
   ttBusy=true;ttMsg="";render();
-  shrink(f).then(callAI).then(function(j){var l=parse(j);ttBusy=false;
+  shrink(f).then(function(b){ttImg=b;return callAI(b)}).then(function(j){var l=parse(j);ttBusy=false;
     if(!l.length){ttMsg="AI อ่านตารางไม่ได้ ลองถ่ายรูปให้ชัดและตรงขึ้น หรือเพิ่มคาบเองก็ได้";render();return}
     ttDraft=l;render();window.scrollTo(0,0)}).catch(function(e){ttBusy=false;ttMsg=(e&&e.message)||"อ่านตารางไม่สำเร็จ ลองใหม่อีกครั้ง";render()})};
 
@@ -223,7 +263,7 @@ function ttCheck(){var T=S.tt;if(!T.on||!nfGranted()||!T.classes.length)return;
   if(fired)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 setInterval(ttCheck,20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)ttCheck()});
-setInterval(function(){var a=document.activeElement,t=a&&a.tagName;if(document.hidden||t==="INPUT"||t==="SELECT"||ttDraft||ttBusy||ttEd||ttTm||document.querySelector(".swi.open"))return;if(view==="home"||view==="tt")render()},60000);
+setInterval(function(){var a=document.activeElement,t=a&&a.tagName;if(document.hidden||t==="INPUT"||t==="SELECT"||ttDraft||ttBusy||ttEd||ttTm||ttFix||ttFixBusy||document.querySelector(".swi.open"))return;if(view==="home"||view==="tt")render()},60000);
 
 /* ---------- แจ้งเตือนตอนปิดแอป: ส่งตารางขึ้น Firestore ให้เซิร์ฟเวอร์ ---------- */
 var _tpt;
