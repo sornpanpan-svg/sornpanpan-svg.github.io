@@ -17,18 +17,19 @@ function platform(){var u=navigator.userAgent||"";
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}}
 function report(force){
-  if(typeof fbInit!=="function")return;
+  if(typeof fbInit!=="function"){try{console.warn("installs: fbInit not found")}catch(x){}return Promise.resolve()}
   var inst=isStandalone(),tag=today()+(inst?"i":"b");
-  if(!force&&ls(KEY)===tag)return;                      /* รายงานวันละครั้งต่อเครื่อง */
-  fbInit().then(function(db){
+  if(!force&&ls(KEY)===tag)return Promise.resolve();                      /* รายงานวันละครั้งต่อเครื่อง */
+  return fbInit().then(function(db){
     var uid=firebase.auth().currentUser.uid,T=firebase.firestore.FieldValue.serverTimestamp();
     /* ไม่อ่านเอกสารก่อนเขียน (กฎ Firestore ให้ผู้ใช้เขียนได้อย่างเดียว) จึงจำสถานะในเครื่องแทน */
     var o={owner:uid,platform:platform(),lastSeen:T,ua:String(navigator.userAgent||"").slice(0,160)};
     if(!ls(KEY+"_f")){o.firstSeen=T;o.installed=false}
     if(inst){o.installed=true;if(!ls(KEY+"_i"))o.installedAt=T}
     return db.collection("installs").doc(uid).set(o,{merge:true}).then(function(){
-      ls(KEY,tag);ls(KEY+"_f","1");if(inst)ls(KEY+"_i","1")})
+      ls(KEY,tag);ls(KEY+"_f","1");if(inst)ls(KEY+"_i","1");try{console.info("installs: reported OK")}catch(x){}})
   }).catch(function(e){try{console.warn("installs report failed",e&&e.code||e)}catch(x){}})}
+window.instReport=function(){return report(true)};   /* ทดสอบ: พิมพ์ instReport() ใน Console */
 window.addEventListener("appinstalled",function(){setTimeout(function(){report(true)},1500)});
 setTimeout(function(){report(false)},4000);
 })();
