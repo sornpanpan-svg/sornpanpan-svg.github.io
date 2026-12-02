@@ -15,19 +15,20 @@ function platform(){var u=navigator.userAgent||"";
   if(/linux|cros/i.test(u))return"Linux";
   return"อื่นๆ"}
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";localStorage.setItem(k,v)}catch(e){return""}}
 function report(force){
   if(typeof fbInit!=="function")return;
-  var inst=isStandalone(),last="";try{last=localStorage.getItem(KEY)||""}catch(e){}
-  if(!force&&last===today()+(inst?"i":"b"))return;      /* รายงานวันละครั้งต่อเครื่อง */
+  var inst=isStandalone(),tag=today()+(inst?"i":"b");
+  if(!force&&ls(KEY)===tag)return;                      /* รายงานวันละครั้งต่อเครื่อง */
   fbInit().then(function(db){
-    var uid=firebase.auth().currentUser.uid,ref=db.collection("installs").doc(uid),T=firebase.firestore.FieldValue.serverTimestamp();
-    return ref.get().then(function(d){
-      var x=d.exists?d.data():{},o={owner:uid,platform:platform(),lastSeen:T,ua:String(navigator.userAgent||"").slice(0,160)};
-      o.installed=inst||x.installed===true;                 /* ติดตั้งแล้วคือติดตั้งเลย ไม่ถอยกลับ */
-      if(!d.exists)o.firstSeen=T;
-      if(o.installed&&!x.installedAt)o.installedAt=T;
-      return ref.set(o,{merge:true})})
-  }).then(function(){try{localStorage.setItem(KEY,today()+(inst?"i":"b"))}catch(e){}}).catch(function(){})}
+    var uid=firebase.auth().currentUser.uid,T=firebase.firestore.FieldValue.serverTimestamp();
+    /* ไม่อ่านเอกสารก่อนเขียน (กฎ Firestore ให้ผู้ใช้เขียนได้อย่างเดียว) จึงจำสถานะในเครื่องแทน */
+    var o={owner:uid,platform:platform(),lastSeen:T,ua:String(navigator.userAgent||"").slice(0,160)};
+    if(!ls(KEY+"_f")){o.firstSeen=T;o.installed=false}
+    if(inst){o.installed=true;if(!ls(KEY+"_i"))o.installedAt=T}
+    return db.collection("installs").doc(uid).set(o,{merge:true}).then(function(){
+      ls(KEY,tag);ls(KEY+"_f","1");if(inst)ls(KEY+"_i","1")})
+  }).catch(function(e){try{console.warn("installs report failed",e&&e.code||e)}catch(x){}})}
 window.addEventListener("appinstalled",function(){setTimeout(function(){report(true)},1500)});
 setTimeout(function(){report(false)},4000);
 })();
