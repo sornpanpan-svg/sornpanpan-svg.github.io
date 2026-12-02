@@ -16,10 +16,10 @@ function pushReady(){return !!(FB.apiKey&&PUSH.senderId&&PUSH.vapid&&"serviceWor
 /* ส่งรายการการบ้านและการตั้งค่าขึ้น Firestore ให้เซิร์ฟเวอร์ใช้ตรวจกำหนดส่ง */
 function pushSync(){
   if(!pushReady()||!S.pt)return;
-  var on=!!(S.nf.on&&nfGranted());
+  var gr=nfGranted(),hw=!!(S.nf.on&&gr),on=!!(gr&&(S.nf.on||(S.tt&&S.tt.on)));
   fbInit().then(function(db){
     var u=firebase.auth().currentUser.uid;
-    var tasks=on?S.tasks.filter(function(t){return !t.d&&t.due}).map(function(t){
+    var tasks=hw?S.tasks.filter(function(t){return !t.d&&t.due}).map(function(t){
       return{id:String(t.id),t:String(t.t||"").slice(0,80),s:String(t.s||"").slice(0,30),due:String(t.due)}}):[];
     return db.collection("push").doc(u).set({
       token:S.pt,tokens:firebase.firestore.FieldValue.arrayUnion(S.pt),on:on,lead:+S.nf.lead,hour:+S.nf.hour,

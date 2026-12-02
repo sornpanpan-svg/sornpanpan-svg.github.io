@@ -22,6 +22,16 @@ async function deliver(ref,d,data,ttl){
   }
   return ok}
 
+/* ---------- 0) ทดสอบ push จากหน้า "ตรวจระบบแจ้งเตือน" ในแอป ---------- */
+async function testPush(){
+  const snap=await db.collection("push").where("testReq",">",0).get();let n=0;
+  for(const doc of snap.docs){
+    const d=doc.data(),req=+d.testReq||0;
+    if(req<=(+d.testDone||0))continue;
+    const ok=await deliver(doc.ref,d,{title:"✅ ทดสอบแจ้งเตือนจากเซิร์ฟเวอร์",body:"ระบบแจ้งเตือนตอนปิดแอปทำงานปกติ",tag:"hwtest"},600);
+    await doc.ref.update({testDone:req,testOk:ok}).catch(()=>{});n++}
+  return n}
+
 /* ---------- 1) เตือนกำหนดส่งการบ้าน ---------- */
 async function duePush(){
   const snap=await db.collection("push").where("on","==",true).get();
@@ -66,8 +76,8 @@ async function classPush(){
     for(const c of T.classes||[]){
       if(c.d!==dow)continue;
       const p=String(c.s||"").split(":"),st=(+p[0])*60+(+p[1]||0),key=c.id+"|"+today;
-      if(isNaN(st)||done[key]||nowMin<st-lead||nowMin>=st)continue;
-      const ok=await deliver(doc.ref,d,{title:"ใกล้ถึงเวลาเรียนแล้ว",body:String(c.n||"").slice(0,40)+" เริ่ม "+c.s+(c.r?" · ห้อง "+c.r:"")+" (อีก "+(st-nowMin)+" นาที)",tag:"tt"+c.id},1200);
+      if(isNaN(st)||done[key]||nowMin<st-lead||nowMin>=st+10)continue;   /* เผื่อ cron ช้าได้ 10 นาทีหลังเริ่มคาบ */
+      const ok=await deliver(doc.ref,d,{title:st>nowMin?"ใกล้ถึงเวลาเรียนแล้ว":"ถึงเวลาเรียนแล้ว",body:String(c.n||"").slice(0,40)+" เริ่ม "+c.s+(c.r?" · ห้อง "+c.r:"")+(st>nowMin?" (อีก "+(st-nowMin)+" นาที)":" (เริ่มแล้ว)"),tag:"tt"+c.id},1200);
       if(!ok)break;
       done[key]=1;changed=true;sent++;
     }
@@ -133,6 +143,6 @@ async function chatPush(){
   return sent}
 
 (async()=>{
-  const a=await duePush(),t=await classPush(),b=await reqPush(),c=await chatPush();
-  console.log("sent due:",a,"classes:",t,"requests:",b,"chat:",c);
+  const z=await testPush(),a=await duePush(),t=await classPush(),b=await reqPush(),c=await chatPush();
+  console.log("tests:",z,"sent due:",a,"classes:",t,"requests:",b,"chat:",c);
 })().catch(e=>{console.error(e);process.exit(1)});

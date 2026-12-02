@@ -8,7 +8,7 @@
 
 /* ---------- 1) ลงทะเบียน push ---------- */
 var lastEns=0;
-function wantPush(){try{return typeof pushReady==="function"&&pushReady()&&S.nf&&S.nf.on&&nfGranted()}catch(e){return false}}
+function wantPush(){try{return typeof pushReady==="function"&&pushReady()&&S.nf&&(S.nf.on||(S.tt&&S.tt.on))&&nfGranted()}catch(e){return false}}
 function ensurePush(force){
   if(!wantPush())return;
   var now=Date.now();
