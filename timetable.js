@@ -6,7 +6,7 @@ var MODELS=["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-3.1-flash-lite"];
 S.tt=Object.assign({on:false,lead:10,classes:[],key:"",model:""},S.tt||{});S.ttl=S.ttl||{};
 /* ใส่ลิงก์ Cloudflare Worker ตรงนี้ (ดูวิธีใน worker.js) ถ้าใส่แล้วทุกเครื่องใช้ AI ได้เลยโดยไม่ต้องใส่คีย์ */
 var TT_PROXY="";
-var ttDraft=null,ttBusy=false,ttMsg="",ttErr="",ttEd=null,ttSrc="";
+var ttDraft=null,ttBusy=false,ttMsg="",ttErr="",ttEd=null,ttSrc="",ttTm=null;
 
 /* ---------- ตัวช่วย ---------- */
 function toMin(s){var p=String(s).split(":");return(+p[0])*60+(+p[1]||0)}
@@ -45,7 +45,7 @@ function todayCard(){var T=S.tt,l=todayList(),n=new Date(),c=curClass(),x=nextCl
 function rowHtml(c,w){var del=w==="d"?"ttDraftDel":"ttDel";
   return '<div class="swr"><button class="swd l" aria-label="ลบคาบนี้" onclick="'+del+'('+c.id+')">ลบ</button><button class="swd r" aria-label="ลบคาบนี้" onclick="'+del+'('+c.id+')">ลบ</button><div class="trow swi"><div class="tm"><b>'+c.start+'</b><span>'+c.end+'</span></div><div class="t"><b>'+esc(c.subject)+'</b>'+sub(c)+'</div><button class="ghost ed" onclick="ttEdit(\''+w+'\','+c.id+')">แก้ไข</button></div></div>'}
 function weekCard(){var T=S.tt;if(!T.classes.length)return"";
-  var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div><div class="muted" style="margin:-4px 0 10px">เลื่อนวิชาไปทางซ้ายหรือขวาเพื่อลบ</div>',td=new Date().getDay();
+  var h='<div class="sec"><h2>ตารางทั้งสัปดาห์</h2><span class="muted">'+T.classes.length+' คาบ</span></div><div class="muted" style="margin:-4px 0 10px">เลื่อนวิชาไปทางซ้ายหรือขวาเพื่อลบ</div><button class="ghost" style="width:100%;margin-bottom:10px" onclick="ttTimeOpen(\'w\')">⏰ แก้ไขเวลาเรียน</button>',td=new Date().getDay();
   ORDER.forEach(function(d){var l=T.classes.filter(function(c){return c.day===d}).sort(sortC);if(!l.length)return;
     h+='<div class="card"><div class="dh'+(d===td?' now':'')+'">'+DAYS[d]+(d===td?' · วันนี้':'')+'</div>'+l.map(function(c){return rowHtml(c,"w")}).join("")+'</div>'});
   return h+'<button class="danger" style="width:100%" onclick="ttClear()">ลบตารางทั้งหมด</button>'}
@@ -66,8 +66,10 @@ function draftHtml(){var d=ttDraft,sh=ttSrc==="share",h=hd(sh?"ตาราง�
   h+='<div class="card"><b>'+(sh?'พบ ':'AI พบ ')+d.length+' คาบเรียน</b><div class="muted" style="margin-top:4px">'+(sh?'ตรวจดูตารางของเพื่อน แก้ไขหรือเลื่อนลบคาบที่ไม่ต้องการได้ก่อนบันทึก':'ตรวจชื่อวิชาและเวลาให้ถูกต้อง แก้ไขหรือเลื่อนลบคาบที่ผิดได้ก่อนบันทึก')+'</div></div>';
   ORDER.forEach(function(k){var l=d.filter(function(c){return c.day===k}).sort(sortC);if(!l.length)return;
     h+='<div class="card"><div class="dh">'+DAYS[k]+'</div>'+l.map(function(c){return rowHtml(c,"d")}).join("")+'</div>'});
+  h+='<button class="ghost" style="width:100%;margin-top:6px" onclick="ttTimeOpen(\'d\')">⏰ แก้ไขเวลาเรียน</button>';
   return h+'<div class="row" style="margin-top:14px"><button class="ghost" onclick="ttDraft=null;ttSrc=\'\';render()">ยกเลิก</button><button onclick="ttUse()"'+(d.length?'':' disabled')+'>ใช้ตารางนี้</button></div>'}
 window.ttView=function(){
+  if(ttTm)return timeHtml();
   if(ttEd)return editHtml();
   if(ttDraft)return draftHtml();
   var h=hd("ตารางเรียน")+todayCard();
@@ -88,6 +90,31 @@ window.ttEdSave=function(){var g=function(i){return document.getElementById(i).v
   if(!a||!b||toMin(b)<=toMin(a)){ttErr="เวลาเลิกต้องหลังเวลาเริ่ม";render();return}
   c.day=+document.getElementById("edy").value;c.start=a;c.end=b;c.subject=n.slice(0,60);c.code=g("ecd").slice(0,20);c.room=g("erm").slice(0,20);
   ttEd=null;ttErr="";if(E.w!=="d"){S.ttl={};save()}render();toast("แก้ไขแล้ว")};
+
+/* ---------- แก้ไขเวลาเรียน (แก้ทุกคาบที่เวลาเดียวกันพร้อมกัน) ---------- */
+function tmList(w){return w==="d"?ttDraft:S.tt.classes}
+function timeHtml(){var E=ttTm,l=tmList(E.w);
+  var h='<div class="top"><button class="ib" aria-label="กลับ" onclick="ttTimeCancel()" style="font-size:30px">‹</button><h1>แก้ไขเวลาเรียน</h1></div>';
+  h+='<div class="card"><div class="muted">วิชาที่อ่านได้ถูกต้องแล้ว แก้เฉพาะเวลาได้ที่นี่ คาบไหนที่เวลาเดียวกันจะถูกแก้พร้อมกันทั้งหมด</div></div>';
+  E.slots.forEach(function(sl,i){
+    var names=[];l.forEach(function(c){if(c.start===sl.os&&c.end===sl.oe){var t=c.subject+" ("+DAYS[c.day]+")";if(names.indexOf(t)<0)names.push(t)}});
+    h+='<div class="card"><div class="fxb" style="margin-top:0"><b>'+sl.os+' – '+sl.oe+'</b><span class="muted">'+sl.n+' คาบ</span></div>'
+      +'<div class="muted" style="margin:6px 0 10px">'+names.map(esc).join(" · ")+'</div>'
+      +'<div class="row" style="margin:0"><input id="tms'+i+'" type="time" value="'+sl.ns+'"><input id="tme'+i+'" type="time" value="'+sl.ne+'"></div></div>'});
+  return h+'<div class="err">'+esc(ttErr)+'</div><div class="row" style="margin-top:8px"><button class="ghost" onclick="ttTimeCancel()">ยกเลิก</button><button onclick="ttTimeSave()">บันทึกเวลา</button></div>'}
+window.ttTimeOpen=function(w){var l=tmList(w)||[],m={},slots=[];
+  l.slice().sort(sortC).forEach(function(c){var k=c.start+"|"+c.end;if(!m[k]){m[k]={os:c.start,oe:c.end,ns:c.start,ne:c.end,n:0};slots.push(m[k])}m[k].n++});
+  slots.sort(function(a,b){return toMin(a.os)-toMin(b.os)||toMin(a.oe)-toMin(b.oe)});
+  if(!slots.length){toast("ยังไม่มีคาบเรียน");return}
+  ttTm={w:w,slots:slots};ttErr="";render();window.scrollTo(0,0)};
+window.ttTimeCancel=function(){ttTm=null;ttErr="";render()};
+window.ttTimeSave=function(){var E=ttTm,bad="";
+  E.slots.forEach(function(sl,i){sl.ns=document.getElementById("tms"+i).value;sl.ne=document.getElementById("tme"+i).value;
+    if(!bad&&(!sl.ns||!sl.ne||toMin(sl.ne)<=toMin(sl.ns)))bad="เวลาเลิกต้องหลังเวลาเริ่ม (ช่วง "+sl.os+" – "+sl.oe+")"});
+  if(bad){ttErr=bad;render();return}
+  var l=tmList(E.w),ch=0;
+  l.forEach(function(c){E.slots.some(function(sl){if(c.start===sl.os&&c.end===sl.oe){if(sl.ns!==sl.os||sl.ne!==sl.oe){c.start=sl.ns;c.end=sl.ne;ch++}return true}return false})});
+  ttTm=null;ttErr="";if(E.w!=="d"){S.ttl={};save()}render();toast(ch?"แก้ไขเวลาแล้ว "+ch+" คาบ":"ไม่มีการเปลี่ยนแปลง")};
 window.ttDraftDel=function(id){ttDraft=ttDraft.filter(function(c){return c.id!==id});render()};
 window.ttUse=function(){if(ttSrc==="share"&&S.tt.classes.length&&!confirm("คุณมีตารางเรียนอยู่แล้ว ต้องการแทนที่ด้วยตารางของเพื่อนไหม"))return;S.tt.classes=ttDraft.slice();ttDraft=null;ttSrc="";ttMsg="บันทึกตารางเรียนแล้ว";S.ttl={};save();render();
   if(!S.tt.on)toast("บันทึกแล้ว เลื่อนลงไปเปิดแจ้งเตือนก่อนเรียนได้")};
@@ -196,7 +223,7 @@ function ttCheck(){var T=S.tt;if(!T.on||!nfGranted()||!T.classes.length)return;
   if(fired)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 setInterval(ttCheck,20000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)ttCheck()});
-setInterval(function(){var a=document.activeElement,t=a&&a.tagName;if(document.hidden||t==="INPUT"||t==="SELECT"||ttDraft||ttBusy||ttEd||document.querySelector(".swi.open"))return;if(view==="home"||view==="tt")render()},60000);
+setInterval(function(){var a=document.activeElement,t=a&&a.tagName;if(document.hidden||t==="INPUT"||t==="SELECT"||ttDraft||ttBusy||ttEd||ttTm||document.querySelector(".swi.open"))return;if(view==="home"||view==="tt")render()},60000);
 
 /* ---------- แจ้งเตือนตอนปิดแอป: ส่งตารางขึ้น Firestore ให้เซิร์ฟเวอร์ ---------- */
 var _tpt;
