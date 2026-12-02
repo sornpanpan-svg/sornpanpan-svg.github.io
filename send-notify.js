@@ -1,4 +1,4 @@
-/* send-notify.js : รันโดย GitHub Actions ทุก 5 นาที
+/* send-notify.js : รันโดย GitHub Actions (วนเช็คทุก 30 วินาทีตลอดรอบ ~4.5 นาที)
    1) เตือนกำหนดส่งการบ้าน  2) คำขอเป็นเพื่อนใหม่  3) ข้อความแชทใหม่ (ส่งให้ทุกเครื่องของผู้รับ) */
 const admin=require("firebase-admin");
 admin.initializeApp({credential:admin.credential.cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))});
@@ -142,7 +142,26 @@ async function chatPush(){
   await ref.set({last:lastTs,ids:ids});
   return sent}
 
+/* ---------- วนทำงานต่อเนื่อง ----------
+   เดิมรันรอบเดียวแล้วจบ ทำให้ถ้า GitHub/cron ข้ามรอบหรือมาช้า แจ้งเตือนก็หายไปเลย
+   ตอนนี้ 1 รอบของ Actions จะวนเช็คทุก ๆ 30 วินาทีนาน ~4.5 นาที แล้วรอบถัดไปมาต่อ (concurrency กันไม่ให้ซ้อนกัน)
+   ผลคือเกือบเป็นการทำงานตลอดเวลา ข้อความแชท/คำขอเพื่อน/ทดสอบ ถึงเครื่องภายในไม่กี่สิบวินาที */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LOOP_MS=270000,STEP_MS=30000;
+
 (async()=>{
-  const z=await testPush(),a=await duePush(),t=await classPush(),b=await reqPush(),c=await chatPush();
-  console.log("tests:",z,"sent due:",a,"classes:",t,"requests:",b,"chat:",c);
-})().catch(e=>{console.error(e);process.exit(1)});
+  const end=Date.now()+LOOP_MS;let n=0,fail=0;
+  while(true){
+    n++;
+    try{
+      const z=await testPush(),b=await reqPush(),c=await chatPush();
+      let a=0,t=0;
+      if(n%2===1){a=await duePush();t=await classPush()}   /* การบ้าน/ตารางเรียน เช็คนาทีละครั้งพอ */
+      console.log("#"+n,"tests:",z,"due:",a,"classes:",t,"requests:",b,"chat:",c);
+    }catch(e){fail++;console.error("loop error:",e&&e.message||e)}
+    if(Date.now()+STEP_MS>=end)break;
+    await sleep(STEP_MS);
+  }
+  if(fail===n)process.exit(1);
+  process.exit(0);
+})();
