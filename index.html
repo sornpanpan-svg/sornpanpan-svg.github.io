@@ -78,65 +78,82 @@ input,select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;bor
 
 #intro{position:fixed;inset:0;z-index:99999;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--text)}
 html.intro-on #intro{display:block}html.intro-on body{overflow:hidden}
-#intro .bg{position:absolute;inset:0 0 auto 0;height:420px;pointer-events:none;background:radial-gradient(60% 70% at 15% 0%,rgba(200,243,29,.35),transparent 70%),radial-gradient(60% 70% at 95% 10%,color-mix(in srgb,var(--pur) 35%,transparent),transparent 70%)}
-#intro .iw{position:relative;max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);box-sizing:border-box}
-#intro .logo{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:block}
+#intro .i-bg{position:absolute;inset:0 0 auto 0;height:420px;pointer-events:none;background:radial-gradient(60% 70% at 15% 0%,rgba(200,243,29,.35),transparent 70%),radial-gradient(60% 70% at 95% 10%,color-mix(in srgb,var(--pur) 35%,transparent),transparent 70%)}
+#intro .i-iw{position:relative;max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);box-sizing:border-box}
+#intro .i-logo{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:block}
 #intro h1{font-size:34px;line-height:1.15;margin:20px 0 8px;font-weight:700;letter-spacing:-.5px}
-#intro .sub{color:var(--muted);font-size:17px;line-height:1.55;margin:0 0 24px}
-#intro .ph{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;margin:0 0 22px;box-shadow:0 14px 40px rgba(0,0,0,.12)}
-#intro .ph .r{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--bg);margin-bottom:8px}
-#intro .ph .r:last-child{margin-bottom:0}
-#intro .ph .e{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--chip)}
-#intro .ph b{display:block;font-size:15px}#intro .ph span{font-size:13px;color:var(--muted)}
-#intro .ph .tg{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--lime);color:#111}
-#intro .ft{display:grid;gap:10px;margin:0 0 26px}
-#intro .ft div{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
-#intro .ft i{font-style:normal;flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
-#intro .ft small{display:block;color:var(--muted);font-size:13.5px}
-#intro .ib{width:100%;border:0;border-radius:999px;padding:16px;font:700 18px inherit;font-family:inherit;background:var(--lime);color:#111;cursor:pointer;box-shadow:0 8px 22px rgba(160,200,0,.35)}
-#intro .ib:active{transform:scale(.98)}
-#intro .st{display:none;margin-top:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.7}
-#intro .st.on{display:block}#intro .st ol{margin:6px 0 0;padding-left:22px}
-#intro .web{display:block;margin:18px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
-#intro .ok{display:none;text-align:center;font-weight:700;margin-top:14px}
+#intro .i-sub{color:var(--muted);font-size:17px;line-height:1.55;margin:0 0 24px}
+#intro .i-ph{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;margin:0 0 22px;box-shadow:0 14px 40px rgba(0,0,0,.12)}
+#intro .i-ph .i-r{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--bg);margin-bottom:8px}
+#intro .i-ph .i-r:last-child{margin-bottom:0}
+#intro .i-ph .i-e{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--chip)}
+#intro .i-ph b{display:block;font-size:15px}#intro .i-ph span{font-size:13px;color:var(--muted)}
+#intro .i-ph .i-tg{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--lime);color:#111}
+#intro .i-ft{display:grid;gap:10px;margin:0 0 26px}
+#intro .i-ft div{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
+#intro .i-ft i{font-style:normal;flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+#intro .i-ft small{display:block;color:var(--muted);font-size:13.5px}
+#intro .i-ib{width:100%;border:0;border-radius:999px;padding:16px;font:700 18px inherit;font-family:inherit;background:var(--lime);color:#111;cursor:pointer;box-shadow:0 8px 22px rgba(160,200,0,.35)}
+#intro .i-ib:active{transform:scale(.98)}
+#intro .i-st{display:none;margin-top:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.7}
+#intro .i-st.on{display:block}#intro .i-st ol{margin:6px 0 0;padding-left:22px}
+#intro .i-web{display:block;margin:18px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+#intro .i-ok{display:none;text-align:center;font-weight:700;margin-top:14px}
+#intro .i-st.i-warn{border-color:#e0a82e;background:color-mix(in srgb,#e0a82e 14%,var(--card))}
+#intro .i-st svg{width:20px;height:20px;vertical-align:-4px;margin:0 2px}
+#intro .i-st .i-cp{margin-top:12px;width:100%;border:0;border-radius:999px;padding:12px;font:700 16px inherit;font-family:inherit;background:var(--ink);color:var(--onink);cursor:pointer}
+#intro .i-nt{display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.5;text-align:center}
+#intro .i-nt.on{display:block}
 </style>
 </head>
 <body>
-<div id="intro" hidden><div class="bg"></div><div class="iw">
-<img class="logo" src="icon-192.png" alt="">
+<div id="intro" hidden><div class="i-bg"></div><div class="i-iw">
+<img class="i-logo" src="icon-192.png" alt="">
 <h1>สมุดการบ้าน</h1>
-<p class="sub">จดการบ้าน ดูตารางเรียน และให้แอปเตือนก่อนถึงกำหนดส่ง ใช้ง่ายบนมือถือ เหมือนแอปจริง</p>
-<div class="ph"><div class="r"><div class="e">📚</div><div><b>ส่งรายงานวิทยาศาสตร์</b><span>อีก 2 วันจะถึงกำหนด</span></div><div class="tg">ด่วน</div></div>
-<div class="r"><div class="e">🔔</div><div><b>ใกล้ถึงเวลาเรียนแล้ว</b><span>คณิตศาสตร์ เริ่ม 09:00</span></div></div>
-<div class="r"><div class="e">💬</div><div><b>เพื่อนส่งข้อความ</b><span>แชทกับเพื่อนในแอป</span></div></div></div>
-<div class="ft">
+<p class="i-sub">จดการบ้าน ดูตารางเรียน และให้แอปเตือนก่อนถึงกำหนดส่ง ใช้ง่ายบนมือถือ เหมือนแอปจริง</p>
+<div class="i-ph"><div class="i-r"><div class="i-e">📚</div><div><b>ส่งรายงานวิทยาศาสตร์</b><span>อีก 2 วันจะถึงกำหนด</span></div><div class="i-tg">ด่วน</div></div>
+<div class="i-r"><div class="i-e">🔔</div><div><b>ใกล้ถึงเวลาเรียนแล้ว</b><span>คณิตศาสตร์ เริ่ม 09:00</span></div></div>
+<div class="i-r"><div class="i-e">💬</div><div><b>เพื่อนส่งข้อความ</b><span>แชทกับเพื่อนในแอป</span></div></div></div>
+<div class="i-ft">
 <div><i>📝</i><span>จดการบ้านและกำหนดส่ง<small>ดูงานค้างกับงานที่ส่งแล้วได้ในที่เดียว</small></span></div>
 <div><i>⏰</i><span>แจ้งเตือนแม้ปิดแอป<small>เตือนการบ้านและก่อนเข้าเรียน</small></span></div>
 <div><i>👥</i><span>เพิ่มเพื่อนและแชท<small>คุยกันได้ในแอปเดียว</small></span></div></div>
-<button class="ib" id="iInst" type="button">ติดตั้งแอป</button>
-<div class="st" id="iIos"><b>วิธีติดตั้งบน iPhone / iPad</b><ol><li>เปิดลิงก์นี้ใน <b>Safari</b></li><li>กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)</li><li>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>เปิดสมุดการบ้านจากไอคอนบนหน้าจอโฮม</li></ol></div>
-<div class="st" id="iAnd"><b>วิธีติดตั้ง</b><ol><li>กดจุดสามจุดมุมขวาบนของเบราว์เซอร์</li><li>เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li><li>เปิดสมุดการบ้านจากไอคอนบนหน้าจอ</li></ol></div>
-<div class="ok" id="iOk">ติดตั้งแล้ว เปิดสมุดการบ้านจากไอคอนบนหน้าจอหลักได้เลย</div>
-<button class="web" id="iWeb" type="button">ใช้งานบนเว็บต่อ (ไม่ติดตั้ง)</button>
+<button class="i-ib" id="iInst" type="button">ติดตั้งแอป</button>
+<div class="i-nt" id="iDone">เครื่องนี้ติดตั้งแอปไว้แล้ว เปิดจากไอคอนบนหน้าจอหลักได้เลย</div>
+<div class="i-st i-warn" id="iApp"><b>เปิดลิงก์นี้ในเบราว์เซอร์ก่อน</b><br>ตอนนี้คุณอยู่ในแอปอื่น (เช่น LINE, Facebook) ซึ่งติดตั้งแอปไม่ได้ ให้กดจุดสามจุดหรือปุ่มแชร์ แล้วเลือก <b>เปิดในเบราว์เซอร์</b> (Safari หรือ Chrome) หรือคัดลอกลิงก์ไปเปิดเอง<button class="i-cp" id="iCopy" type="button">คัดลอกลิงก์</button></div>
+<div class="i-st" id="iIos"><b>วิธีติดตั้งบน iPhone / iPad</b><ol><li>เปิดลิงก์นี้ใน <b>Safari</b></li><li>กดปุ่มแชร์ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> ที่แถบด้านล่างหรือด้านบน</li><li>เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>กด <b>เพิ่ม</b> แล้วเปิดสมุดการบ้านจากไอคอนบนหน้าจอโฮม</li></ol><div id="iIosN" style="display:none;margin-top:8px;font-size:13.5px;color:var(--muted)">ถ้าใช้ Chrome บน iPhone ต้องเป็น iOS 16.4 ขึ้นไป ถ้าไม่เจอเมนู ให้เปิดด้วย Safari แทน</div></div>
+<div class="i-st" id="iAnd"><b>วิธีติดตั้ง</b><ol><li>กดจุดสามจุดมุมขวาบนของเบราว์เซอร์</li><li>เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li><li>กดยืนยัน แล้วเปิดสมุดการบ้านจากไอคอนบนหน้าจอ</li></ol><div style="margin-top:8px;font-size:13.5px;color:var(--muted)">ถ้าไม่มีเมนูนี้ ให้เปิดลิงก์ด้วย Chrome</div></div>
+<div class="i-ok" id="iOk">ติดตั้งแล้ว เปิดสมุดการบ้านจากไอคอนบนหน้าจอหลักได้เลย</div>
+<button class="i-web" id="iWeb" type="button">ใช้งานบนเว็บต่อ (ไม่ติดตั้ง)</button>
 </div></div>
 <script>
 (function(){try{
-var d=document.documentElement,q=location.search;
+var d=document.documentElement,q=location.search,ua=navigator.userAgent;
 var sa=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone===true||/^android-app:/.test(document.referrer);
 var skip=false;try{skip=localStorage.getItem("hw.web")==="1"}catch(e){}
 if(/[?&]intro=1/.test(q)){sa=false;skip=false;try{localStorage.removeItem("hw.web")}catch(e){}}
 if(sa||skip||/[?&]app=1/.test(q))return;
 var el=document.getElementById("intro");el.hidden=false;d.classList.add("intro-on");
-var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),dp=null;
 function $(i){return document.getElementById(i)}
-if(ios)$("iIos").classList.add("on");
+var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var inapp=/Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|TikTok|musical_ly|Snapchat|Twitter|; wv\)/i.test(ua)||(ios&&/iPhone|iPad|iPod/.test(ua)&&!/Safari\//.test(ua));
+var iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+var dp=null,inst=false;try{inst=localStorage.getItem("hw.inst")==="1"}catch(e){}
+function show(id){var x=$(id);x.classList.add("on");try{x.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}}
+function done(){try{localStorage.setItem("hw.inst","1")}catch(e){}$("iInst").style.display="none";$("iIos").classList.remove("on");$("iAnd").classList.remove("on");$("iDone").classList.remove("on");$("iOk").style.display="block"}
+if(ios){$("iInst").textContent="ดูวิธีติดตั้ง";if(iosOther)$("iIosN").style.display="block"}
+if(inst)$("iDone").classList.add("on");
+if(inapp){$("iInst").style.display="none";$("iApp").classList.add("on")}
+else if(ios)$("iIos").classList.add("on");
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
-addEventListener("appinstalled",function(){$("iInst").style.display="none";$("iIos").classList.remove("on");$("iAnd").classList.remove("on");$("iOk").style.display="block"});
+addEventListener("appinstalled",done);
 $("iInst").onclick=function(){
- if(dp){dp.prompt();dp.userChoice.then(function(){dp=null})}
- else if(ios)$("iIos").classList.add("on");
- else $("iAnd").classList.add("on");
+ if(dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==="accepted")done();else dp=p}).catch(function(){})}
+ else if(ios)show("iIos");else show("iAnd");
 };
+$("iCopy").onclick=function(){var u=location.href.split("?")[0].split("#")[0],b=$("iCopy");
+ function ok(){b.textContent="คัดลอกแล้ว ไปวางในเบราว์เซอร์ได้เลย"}
+ try{navigator.clipboard.writeText(u).then(ok,function(){prompt("คัดลอกลิงก์นี้",u)})}catch(e){prompt("คัดลอกลิงก์นี้",u)}};
 $("iWeb").onclick=function(){try{localStorage.setItem("hw.web","1")}catch(e){}d.classList.remove("intro-on");el.hidden=true};
 }catch(e){}})();
 </script>

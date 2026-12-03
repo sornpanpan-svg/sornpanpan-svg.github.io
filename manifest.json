@@ -33,5 +33,16 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "description": "จดการบ้าน ดูตารางเรียน และรับแจ้งเตือนก่อนถึงกำหนดส่ง",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "dir": "ltr"
 }
