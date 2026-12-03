@@ -104,6 +104,40 @@ html.intro-on #intro{display:block}html.intro-on body{overflow:hidden}
 #intro .i-st .i-cp{margin-top:12px;width:100%;border:0;border-radius:999px;padding:12px;font:700 16px inherit;font-family:inherit;background:var(--ink);color:var(--onink);cursor:pointer}
 #intro .i-nt{display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.5;text-align:center}
 #intro .i-nt.on{display:block}
+
+#intro .i-gd{position:absolute;inset:0;z-index:2;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
+#intro .i-gd[hidden]{display:none}
+#intro .i-gw{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 30px);box-sizing:border-box}
+#intro .i-back{border:0;background:var(--card);color:var(--text);font:600 15px inherit;font-family:inherit;padding:9px 16px;border-radius:999px;cursor:pointer;border:1px solid var(--line)}
+#intro .i-gd h2{font-size:26px;line-height:1.2;margin:18px 0 6px;font-weight:700}
+#intro .i-gd p.i-lead{margin:0 0 16px;color:var(--muted);font-size:15.5px;line-height:1.5}
+#intro .i-tabs{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--card);border:1px solid var(--line);margin:0 0 18px}
+#intro .i-tab{flex:1;border:0;border-radius:999px;padding:11px 8px;font:700 16px inherit;font-family:inherit;background:transparent;color:var(--muted);cursor:pointer}
+#intro .i-tab.on{background:var(--ink);color:var(--onink)}
+#intro .i-pane{display:none}#intro .i-pane.on{display:block}
+#intro .i-stp{display:flex;gap:14px;padding:16px;margin:0 0 12px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+#intro .i-n{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--lime);color:#111}
+#intro .i-stp .i-tx{flex:1;min-width:0}
+#intro .i-stp b{display:block;font-size:16.5px;margin-bottom:3px}
+#intro .i-stp span{display:block;font-size:14.5px;line-height:1.5;color:var(--muted)}
+#intro .i-vis{margin-top:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:10px;font-size:14px;color:var(--text)}
+#intro .i-bar{display:flex;justify-content:space-around;align-items:center}
+#intro .i-bar>*{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:var(--muted);font-size:18px}
+#intro .i-vis .i-hl{background:var(--lime);color:#111;box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 35%,transparent)}
+#intro .i-vis svg{width:20px;height:20px}
+#intro .i-row{display:flex;justify-content:space-between;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+#intro .i-row:last-child{border-bottom:0}
+#intro .i-row.i-hl{border-radius:10px;border:0;font-weight:700;box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 55%,transparent)}
+#intro .i-url{display:flex;align-items:center;gap:8px}
+#intro .i-url div{flex:1;padding:9px 12px;border-radius:999px;background:var(--card);color:var(--muted);font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#intro .i-url .i-hl{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:20px}
+#intro .i-dlg{text-align:center}
+#intro .i-dlg img,#intro .i-home img{width:52px;height:52px;border-radius:14px}
+#intro .i-btns{display:flex;justify-content:flex-end;gap:16px;margin-top:10px;font-weight:700}
+#intro .i-btns .i-hl{padding:6px 14px;border-radius:999px}
+#intro .i-home{text-align:center;font-size:13px}
+#intro .i-tip{margin:6px 0 14px;padding:13px 15px;border-radius:16px;font-size:14.5px;line-height:1.55;background:color-mix(in srgb,var(--lime) 22%,var(--card));border:1px solid var(--line)}
+#intro .i-go{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -118,14 +152,23 @@ html.intro-on #intro{display:block}html.intro-on body{overflow:hidden}
 <div><i>📝</i><span>จดการบ้านและกำหนดส่ง<small>ดูงานค้างกับงานที่ส่งแล้วได้ในที่เดียว</small></span></div>
 <div><i>⏰</i><span>แจ้งเตือนแม้ปิดแอป<small>เตือนการบ้านและก่อนเข้าเรียน</small></span></div>
 <div><i>👥</i><span>เพิ่มเพื่อนและแชท<small>คุยกันได้ในแอปเดียว</small></span></div></div>
-<button class="i-ib" id="iInst" type="button">ติดตั้งแอป</button>
 <div class="i-nt" id="iDone">เครื่องนี้ติดตั้งแอปไว้แล้ว เปิดจากไอคอนบนหน้าจอหลักได้เลย</div>
 <div class="i-st i-warn" id="iApp"><b>เปิดลิงก์นี้ในเบราว์เซอร์ก่อน</b><br>ตอนนี้คุณอยู่ในแอปอื่น (เช่น LINE, Facebook) ซึ่งติดตั้งแอปไม่ได้ ให้กดจุดสามจุดหรือปุ่มแชร์ แล้วเลือก <b>เปิดในเบราว์เซอร์</b> (Safari หรือ Chrome) หรือคัดลอกลิงก์ไปเปิดเอง<button class="i-cp" id="iCopy" type="button">คัดลอกลิงก์</button></div>
-<div class="i-st" id="iIos"><b>วิธีติดตั้งบน iPhone / iPad</b><ol><li>เปิดลิงก์นี้ใน <b>Safari</b></li><li>กดปุ่มแชร์ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> ที่แถบด้านล่างหรือด้านบน</li><li>เลื่อนลงแล้วเลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>กด <b>เพิ่ม</b> แล้วเปิดสมุดการบ้านจากไอคอนบนหน้าจอโฮม</li></ol><div id="iIosN" style="display:none;margin-top:8px;font-size:13.5px;color:var(--muted)">ถ้าใช้ Chrome บน iPhone ต้องเป็น iOS 16.4 ขึ้นไป ถ้าไม่เจอเมนู ให้เปิดด้วย Safari แทน</div></div>
-<div class="i-st" id="iAnd"><b>วิธีติดตั้ง</b><ol><li>กดจุดสามจุดมุมขวาบนของเบราว์เซอร์</li><li>เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li><li>กดยืนยัน แล้วเปิดสมุดการบ้านจากไอคอนบนหน้าจอ</li></ol><div style="margin-top:8px;font-size:13.5px;color:var(--muted)">ถ้าไม่มีเมนูนี้ ให้เปิดลิงก์ด้วย Chrome</div></div>
+<button class="i-ib" id="iInst" type="button">ดูวิธีติดตั้ง</button>
 <div class="i-ok" id="iOk">ติดตั้งแล้ว เปิดสมุดการบ้านจากไอคอนบนหน้าจอหลักได้เลย</div>
 <button class="i-web" id="iWeb" type="button">ใช้งานบนเว็บต่อ (ไม่ติดตั้ง)</button>
-</div></div>
+</div>
+<div class="i-gd" id="iGuide" hidden><div class="i-gw">
+<button class="i-back" id="iBack" type="button">‹ กลับ</button>
+<h2>วิธีติดตั้งสมุดการบ้าน</h2>
+<p class="i-lead">ใช้เวลาไม่ถึงหนึ่งนาที ทำตามทีละขั้น เลือกให้ตรงกับเครื่องของคุณ</p>
+<div class="i-tabs"><button class="i-tab" id="iTi" type="button">iPhone / iPad</button><button class="i-tab" id="iTa" type="button">Android</button></div>
+<div class="i-pane" id="iPi"><div class="i-stp"><div class="i-n">1</div><div class="i-tx"><b>เปิดลิงก์ด้วย Safari</b><span>ต้องเป็น Safari เท่านั้น ถ้าเปิดจาก LINE หรือ Facebook ให้กดคัดลอกลิงก์แล้วไปวางใน Safari</span></div></div><div class="i-stp"><div class="i-n">2</div><div class="i-tx"><b>กดปุ่มแชร์</b><span>ปุ่มรูปสี่เหลี่ยมมีลูกศรชี้ขึ้น อยู่แถบด้านล่าง (บน iPad จะอยู่แถบด้านบน)</span><div class="i-vis"><div class="i-bar"><span>‹</span><span>›</span><span class="i-hl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></span><span>📖</span><span>⧉</span></div></div></div></div><div class="i-stp"><div class="i-n">3</div><div class="i-tx"><b>เลือก “เพิ่มไปยังหน้าจอโฮม”</b><span>เลื่อนรายการลงมาจนเจอเมนูนี้ (ถ้าไม่เห็น เลื่อนลงอีก)</span><div class="i-vis"><div class="i-row"><span>คัดลอก</span><span>⧉</span></div><div class="i-row"><span>เพิ่มบุ๊กมาร์ก</span><span>📖</span></div><div class="i-row i-hl"><span>เพิ่มไปยังหน้าจอโฮม</span><span>⊞</span></div><div class="i-row"><span>ค้นหาในหน้า</span><span>🔍</span></div></div></div></div><div class="i-stp"><div class="i-n">4</div><div class="i-tx"><b>กด “เพิ่ม”</b><span>ปุ่มอยู่มุมขวาบน ชื่อแอปจะเป็น สมุดการบ้าน</span><div class="i-vis i-dlg"><img src="icon-192.png" alt=""><div style="font-weight:700;margin-top:6px">สมุดการบ้าน</div><div class="i-btns"><span>ยกเลิก</span><span class="i-hl">เพิ่ม</span></div></div></div></div><div class="i-stp"><div class="i-n">5</div><div class="i-tx"><b>เปิดจากไอคอนบนหน้าจอโฮม</b><span>ต่อไปให้เปิดแอปจากไอคอนนี้เสมอ แล้วกด อนุญาต เมื่อแอปถามเรื่องการแจ้งเตือน</span><div class="i-vis i-home"><img src="icon-192.png" alt=""><div style="margin-top:4px">สมุดการบ้าน</div></div></div></div><div class="i-tip">ต้องใช้ iOS 16.4 ขึ้นไปจึงจะรับแจ้งเตือนได้ และต้องเปิดจากไอคอนบนหน้าจอโฮมเท่านั้น</div></div>
+<div class="i-pane" id="iPa"><button class="i-ib i-go" id="iGo" type="button" style="display:none">ติดตั้งเลยตอนนี้</button><div class="i-stp"><div class="i-n">1</div><div class="i-tx"><b>เปิดลิงก์ด้วย Chrome</b><span>ถ้าเปิดจาก LINE หรือ Facebook ให้กดคัดลอกลิงก์แล้วไปวางใน Chrome</span></div></div><div class="i-stp"><div class="i-n">2</div><div class="i-tx"><b>กดจุดสามจุด</b><span>อยู่มุมขวาบนของ Chrome</span><div class="i-vis i-url"><div>sornpanpan-svg.github.io</div><span class="i-hl">⋮</span></div></div></div><div class="i-stp"><div class="i-n">3</div><div class="i-tx"><b>เลือก “ติดตั้งแอป”</b><span>บางเครื่องเขียนว่า “เพิ่มลงในหน้าจอหลัก”</span><div class="i-vis"><div class="i-row"><span>แท็บใหม่</span></div><div class="i-row i-hl"><span>ติดตั้งแอป</span><span>⬇</span></div><div class="i-row"><span>แชร์…</span></div></div></div></div><div class="i-stp"><div class="i-n">4</div><div class="i-tx"><b>กด “ติดตั้ง”</b><span>รอสักครู่ ไอคอนจะขึ้นที่หน้าจอ</span><div class="i-vis i-dlg"><img src="icon-192.png" alt=""><div style="font-weight:700;margin-top:6px">ติดตั้งแอปนี้ไหม</div><div class="i-btns"><span>ยกเลิก</span><span class="i-hl">ติดตั้ง</span></div></div></div></div><div class="i-stp"><div class="i-n">5</div><div class="i-tx"><b>เปิดจากไอคอนบนหน้าจอ</b><span>ต่อไปให้เปิดแอปจากไอคอนนี้ แล้วกด อนุญาต เมื่อแอปถามเรื่องการแจ้งเตือน</span><div class="i-vis i-home"><img src="icon-192.png" alt=""><div style="margin-top:4px">การบ้าน</div></div></div></div><div class="i-tip">บางเครื่องควรตั้ง Chrome เป็น “ไม่จำกัดแบตเตอรี่” ในการตั้งค่า เพื่อให้แจ้งเตือนเด้งแม้ปิดแอป ถ้าใช้ Chrome บนคอม ให้กดไอคอนติดตั้งที่ช่องที่อยู่เว็บ</div></div>
+<div class="i-st i-warn" id="iApp2"><b>ตอนนี้คุณอยู่ในแอปอื่น (เช่น LINE, Facebook)</b><br>ติดตั้งจากตรงนี้ไม่ได้ ให้คัดลอกลิงก์ไปเปิดใน Safari หรือ Chrome ก่อน<button class="i-cp" id="iCopy2" type="button">คัดลอกลิงก์</button></div>
+<div class="i-ok" id="iOk2">ติดตั้งแล้ว เปิดสมุดการบ้านจากไอคอนบนหน้าจอหลักได้เลย</div>
+<button class="i-web" id="iWeb2" type="button">ใช้งานบนเว็บต่อ (ไม่ติดตั้ง)</button>
+</div></div></div>
 <script>
 (function(){try{
 var d=document.documentElement,q=location.search,ua=navigator.userAgent;
@@ -137,24 +180,21 @@ var el=document.getElementById("intro");el.hidden=false;d.classList.add("intro-o
 function $(i){return document.getElementById(i)}
 var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 var inapp=/Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|TikTok|musical_ly|Snapchat|Twitter|; wv\)/i.test(ua)||(ios&&/iPhone|iPad|iPod/.test(ua)&&!/Safari\//.test(ua));
-var iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
 var dp=null,inst=false;try{inst=localStorage.getItem("hw.inst")==="1"}catch(e){}
-function show(id){var x=$(id);x.classList.add("on");try{x.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}}
-function done(){try{localStorage.setItem("hw.inst","1")}catch(e){}$("iInst").style.display="none";$("iIos").classList.remove("on");$("iAnd").classList.remove("on");$("iDone").classList.remove("on");$("iOk").style.display="block"}
-if(ios){$("iInst").textContent="ดูวิธีติดตั้ง";if(iosOther)$("iIosN").style.display="block"}
+function tab(w){var i=w==="i";$("iTi").classList.toggle("on",i);$("iTa").classList.toggle("on",!i);$("iPi").classList.toggle("on",i);$("iPa").classList.toggle("on",!i);$("iGo").style.display=(!i&&dp)?"block":"none"}
+function openG(){$("iGuide").hidden=false;$("iGuide").scrollTop=0;tab(ios?"i":"a")}
+function done(){try{localStorage.setItem("hw.inst","1")}catch(e){}$("iInst").style.display="none";$("iDone").classList.remove("on");$("iOk").style.display="block";$("iOk2").style.display="block";$("iGo").style.display="none"}
 if(inst)$("iDone").classList.add("on");
-if(inapp){$("iInst").style.display="none";$("iApp").classList.add("on")}
-else if(ios)$("iIos").classList.add("on");
-addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+if(inapp){$("iApp").classList.add("on");$("iApp2").classList.add("on")}
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if($("iTa").classList.contains("on"))$("iGo").style.display="block"});
 addEventListener("appinstalled",done);
-$("iInst").onclick=function(){
- if(dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==="accepted")done();else dp=p}).catch(function(){})}
- else if(ios)show("iIos");else show("iAnd");
-};
-$("iCopy").onclick=function(){var u=location.href.split("?")[0].split("#")[0],b=$("iCopy");
- function ok(){b.textContent="คัดลอกแล้ว ไปวางในเบราว์เซอร์ได้เลย"}
- try{navigator.clipboard.writeText(u).then(ok,function(){prompt("คัดลอกลิงก์นี้",u)})}catch(e){prompt("คัดลอกลิงก์นี้",u)}};
-$("iWeb").onclick=function(){try{localStorage.setItem("hw.web","1")}catch(e){}d.classList.remove("intro-on");el.hidden=true};
+$("iInst").onclick=openG;$("iBack").onclick=function(){$("iGuide").hidden=true};
+$("iTi").onclick=function(){tab("i")};$("iTa").onclick=function(){tab("a")};
+$("iGo").onclick=function(){if(!dp)return;var p=dp;dp=null;$("iGo").style.display="none";p.prompt();p.userChoice.then(function(c){if(c&&c.outcome==="accepted")done();else{dp=p;$("iGo").style.display="block"}}).catch(function(){})};
+function cp(b){var u=location.href.split("?")[0].split("#")[0];function ok(){b.textContent="คัดลอกแล้ว ไปวางในเบราว์เซอร์ได้เลย"}try{navigator.clipboard.writeText(u).then(ok,function(){prompt("คัดลอกลิงก์นี้",u)})}catch(e){prompt("คัดลอกลิงก์นี้",u)}}
+$("iCopy").onclick=function(){cp($("iCopy"))};$("iCopy2").onclick=function(){cp($("iCopy2"))};
+function web(){try{localStorage.setItem("hw.web","1")}catch(e){}d.classList.remove("intro-on");el.hidden=true}
+$("iWeb").onclick=web;$("iWeb2").onclick=web;
 }catch(e){}})();
 </script>
 <div id="app"></div>
@@ -297,7 +337,7 @@ function showLock(){var L=document.getElementById("lock");L.hidden=false;
 function unlock(){var v=document.getElementById("lp").value;if(hash(v)===S.pw){document.getElementById("lock").hidden=true;document.getElementById("lock").innerHTML=""}else{document.getElementById("le").textContent="รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง";document.getElementById("lp").value=""}}
 
 /* ===== ระบบอัปเดตอัตโนมัติ (PWA) ===== */
-var APP_VERSION="1.6.5",swReg=null,reloading=false;
+var APP_VERSION="1.6.6",swReg=null,reloading=false;
 function showUpd(){document.getElementById("upd").hidden=false}
 function setUpdMsg(t){var m=document.getElementById("updmsg");if(m)m.textContent=t}
 function applyUpdate(){if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}else{location.reload()}}
