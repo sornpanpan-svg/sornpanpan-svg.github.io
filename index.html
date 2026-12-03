@@ -75,9 +75,71 @@ input,select{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;bor
 #lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:9}#lock .box{width:100%;max-width:340px;text-align:center}#lock[hidden]{display:none}
 #upd{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:20;max-width:496px;margin:0 auto;background:var(--ink);color:var(--onink);border-radius:16px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #upd[hidden]{display:none}#upd span{flex:1;font-size:15px}#upd button{min-height:40px;background:var(--lime);color:#000;padding:0 14px;flex:none}
+
+#intro{position:fixed;inset:0;z-index:99999;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);color:var(--text)}
+html.intro-on #intro{display:block}html.intro-on body{overflow:hidden}
+#intro .bg{position:absolute;inset:0 0 auto 0;height:420px;pointer-events:none;background:radial-gradient(60% 70% at 15% 0%,rgba(200,243,29,.35),transparent 70%),radial-gradient(60% 70% at 95% 10%,color-mix(in srgb,var(--pur) 35%,transparent),transparent 70%)}
+#intro .iw{position:relative;max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);box-sizing:border-box}
+#intro .logo{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.22);display:block}
+#intro h1{font-size:34px;line-height:1.15;margin:20px 0 8px;font-weight:700;letter-spacing:-.5px}
+#intro .sub{color:var(--muted);font-size:17px;line-height:1.55;margin:0 0 24px}
+#intro .ph{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;margin:0 0 22px;box-shadow:0 14px 40px rgba(0,0,0,.12)}
+#intro .ph .r{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--bg);margin-bottom:8px}
+#intro .ph .r:last-child{margin-bottom:0}
+#intro .ph .e{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--chip)}
+#intro .ph b{display:block;font-size:15px}#intro .ph span{font-size:13px;color:var(--muted)}
+#intro .ph .tg{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--lime);color:#111}
+#intro .ft{display:grid;gap:10px;margin:0 0 26px}
+#intro .ft div{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45}
+#intro .ft i{font-style:normal;flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+#intro .ft small{display:block;color:var(--muted);font-size:13.5px}
+#intro .ib{width:100%;border:0;border-radius:999px;padding:16px;font:700 18px inherit;font-family:inherit;background:var(--lime);color:#111;cursor:pointer;box-shadow:0 8px 22px rgba(160,200,0,.35)}
+#intro .ib:active{transform:scale(.98)}
+#intro .st{display:none;margin-top:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.7}
+#intro .st.on{display:block}#intro .st ol{margin:6px 0 0;padding-left:22px}
+#intro .web{display:block;margin:18px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
+#intro .ok{display:none;text-align:center;font-weight:700;margin-top:14px}
 </style>
 </head>
 <body>
+<div id="intro" hidden><div class="bg"></div><div class="iw">
+<img class="logo" src="icon-192.png" alt="">
+<h1>สมุดการบ้าน</h1>
+<p class="sub">จดการบ้าน ดูตารางเรียน และให้แอปเตือนก่อนถึงกำหนดส่ง ใช้ง่ายบนมือถือ เหมือนแอปจริง</p>
+<div class="ph"><div class="r"><div class="e">📚</div><div><b>ส่งรายงานวิทยาศาสตร์</b><span>อีก 2 วันจะถึงกำหนด</span></div><div class="tg">ด่วน</div></div>
+<div class="r"><div class="e">🔔</div><div><b>ใกล้ถึงเวลาเรียนแล้ว</b><span>คณิตศาสตร์ เริ่ม 09:00</span></div></div>
+<div class="r"><div class="e">💬</div><div><b>เพื่อนส่งข้อความ</b><span>แชทกับเพื่อนในแอป</span></div></div></div>
+<div class="ft">
+<div><i>📝</i><span>จดการบ้านและกำหนดส่ง<small>ดูงานค้างกับงานที่ส่งแล้วได้ในที่เดียว</small></span></div>
+<div><i>⏰</i><span>แจ้งเตือนแม้ปิดแอป<small>เตือนการบ้านและก่อนเข้าเรียน</small></span></div>
+<div><i>👥</i><span>เพิ่มเพื่อนและแชท<small>คุยกันได้ในแอปเดียว</small></span></div></div>
+<button class="ib" id="iInst" type="button">ติดตั้งแอป</button>
+<div class="st" id="iIos"><b>วิธีติดตั้งบน iPhone / iPad</b><ol><li>เปิดลิงก์นี้ใน <b>Safari</b></li><li>กดปุ่มแชร์ (สี่เหลี่ยมมีลูกศรขึ้น)</li><li>เลือก <b>เพิ่มไปยังหน้าจอโฮม</b></li><li>เปิดสมุดการบ้านจากไอคอนบนหน้าจอโฮม</li></ol></div>
+<div class="st" id="iAnd"><b>วิธีติดตั้ง</b><ol><li>กดจุดสามจุดมุมขวาบนของเบราว์เซอร์</li><li>เลือก <b>ติดตั้งแอป</b> หรือ <b>เพิ่มลงในหน้าจอหลัก</b></li><li>เปิดสมุดการบ้านจากไอคอนบนหน้าจอ</li></ol></div>
+<div class="ok" id="iOk">ติดตั้งแล้ว เปิดสมุดการบ้านจากไอคอนบนหน้าจอหลักได้เลย</div>
+<button class="web" id="iWeb" type="button">ใช้งานบนเว็บต่อ (ไม่ติดตั้ง)</button>
+</div></div>
+<script>
+(function(){try{
+var d=document.documentElement,q=location.search;
+var sa=["standalone","fullscreen","minimal-ui"].some(function(m){return matchMedia("(display-mode: "+m+")").matches})||navigator.standalone===true||/^android-app:/.test(document.referrer);
+var skip=false;try{skip=localStorage.getItem("hw.web")==="1"}catch(e){}
+if(/[?&]intro=1/.test(q)){sa=false;skip=false;try{localStorage.removeItem("hw.web")}catch(e){}}
+if(sa||skip||/[?&]app=1/.test(q))return;
+var el=document.getElementById("intro");el.hidden=false;d.classList.add("intro-on");
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),dp=null;
+function $(i){return document.getElementById(i)}
+if(ios)$("iIos").classList.add("on");
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+addEventListener("appinstalled",function(){$("iInst").style.display="none";$("iIos").classList.remove("on");$("iAnd").classList.remove("on");$("iOk").style.display="block"});
+$("iInst").onclick=function(){
+ if(dp){dp.prompt();dp.userChoice.then(function(){dp=null})}
+ else if(ios)$("iIos").classList.add("on");
+ else $("iAnd").classList.add("on");
+};
+$("iWeb").onclick=function(){try{localStorage.setItem("hw.web","1")}catch(e){}d.classList.remove("intro-on");el.hidden=true};
+}catch(e){}})();
+</script>
 <div id="app"></div>
 <div id="lock" hidden></div>
 <div id="upd" role="status" hidden><span>มีเวอร์ชันใหม่พร้อมใช้งาน</span><button id="updbtn">อัปเดตเลย</button></div>
@@ -218,7 +280,7 @@ function showLock(){var L=document.getElementById("lock");L.hidden=false;
 function unlock(){var v=document.getElementById("lp").value;if(hash(v)===S.pw){document.getElementById("lock").hidden=true;document.getElementById("lock").innerHTML=""}else{document.getElementById("le").textContent="รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง";document.getElementById("lp").value=""}}
 
 /* ===== ระบบอัปเดตอัตโนมัติ (PWA) ===== */
-var APP_VERSION="1.6.4",swReg=null,reloading=false;
+var APP_VERSION="1.6.5",swReg=null,reloading=false;
 function showUpd(){document.getElementById("upd").hidden=false}
 function setUpdMsg(t){var m=document.getElementById("updmsg");if(m)m.textContent=t}
 function applyUpdate(){if(swReg&&swReg.waiting){swReg.waiting.postMessage({type:"SKIP_WAITING"})}else{location.reload()}}
